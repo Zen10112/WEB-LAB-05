@@ -45,8 +45,42 @@ section {
   margin-block: 1.5rem;
 }
 
+.dashboard-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid currentColor;
+}
+
+.dashboard-header > div {
+  flex: 1 1 28rem;
+  min-width: 0;
+}
+
+.dashboard-header h1 {
+  margin-block: 0 0.5rem;
+}
+
+.dashboard-header p {
+  margin: 0;
+}
+
+.demo-notice {
+  margin-block: 1.5rem;
+}
+
+.archive-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
 .theme-toggle,
-.pagination button {
+.pagination button,
+.archive-navigation button {
   min-width: 44px;
   min-height: 44px;
   padding: 0.5rem 1rem;
@@ -59,11 +93,17 @@ section {
 }
 
 .theme-toggle:focus-visible,
-.pagination button:focus-visible {
+.pagination button:focus-visible,
+.archive-navigation button:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
+.archive-navigation button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
 .evidence-container {
   container-type: inline-size;
   container-name: evidence;

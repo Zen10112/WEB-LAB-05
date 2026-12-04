@@ -4,7 +4,7 @@ One independent React + Vite project for Exercise 0.1 (Pure useReducer & Split C
 
 ## Current status
 
-Exercise 0.1 and Exercise 0.2 are implemented. The page combines the theme button with a responsive sample evidence grid and pagination. The full Sprint 1 dashboard shell awaits its task. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
+Exercises 0.1 and 0.2 are integrated into the Sprint 1 responsive dashboard shell. The archive has Reels and Documents sections, dark/light themes, and locally managed pagination. All records are clearly labeled fictional demonstration data. React DevTools Profiler status is **Not Verified**. Automated render-isolation tests pass.
 
 The EX0 folder was empty before initialization. No legacy React 3, 6, 7, or 8 source was supplied here. The assignment's legacy bugs are acceptance criteria for later tasks. Any later supplied source must be inspected before changes.
 
@@ -26,6 +26,15 @@ npm run build
 npm run preview
 ```
 
+Validation commands run independently from this EX0 folder.
+
+```sh
+npm run lint
+npm test
+```
+
+Stop a running Vite server before running npm ci on Windows so its native dependency files can be replaced. The project uses its own package.json and lockfile and runs independently of other exercises.
+
 The terminal prints the local server URL. All dependencies and scripts belong to EX0. Runtime dependencies are React and React DOM. Build dependencies are Vite and its React plugin.
 
 ## Files
@@ -40,11 +49,14 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 - `src/components/EvidenceGrid.jsx` calculates page count, slice offset, and visible items during render.
 - `src/components/EvidenceCard.jsx` renders a sample item with a demonstration label.
 - `src/components/Pagination.jsx` provides Previous, Next, and current/total page status.
-- `src/data/sampleEvidence.js` supplies 13 fictional fixtures with stable IDs.
-- `src/App.jsx` composes ThemeSync, ThemeToggle, and the pagination example.
+- `src/data/sampleEvidence.js` supplies 20 fictional fixtures with stable IDs, comprising 13 reels and 7 documents.
+- `src/components/DashboardLayout.jsx` composes the archive header, ThemeToggle, section navigation, and EvidenceDashboard.
+- `src/App.jsx` composes ThemeSync and DashboardLayout.
 - `src/styles.css` defines dark/light colors and a visible keyboard focus outline.
 - `tests/theme.test.jsx` tests DOM synchronization, keyboard interactions, provider updates, render isolation, and reducer side effects.
 - `tests/pagination.test.jsx` covers slices, counts, boundaries, changing data, stable keys, and theme isolation.
+- `tests/dashboard.test.jsx` covers integrated navigation, page resets, keyboard operation, and render isolation.
+- `eslint.config.js` configures JavaScript and React Hooks lint checks.
 - `vitest.config.js` configures React tests in jsdom. Testing Library drives DOM and keyboard interactions.
 - `vite.config.js` enables JSX through the React plugin.
 - `TASK_DECOMPOSITION.md` defines the state, component contracts, task sequence, and verification plan.
@@ -53,6 +65,64 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 ## Development workflow
 
 For each assigned feature, follow Contract → Fail Test → Implement → Refactor. Capture a meaningful failing test before implementation and verify again after changes. JSX is the required component format.
+
+## Integrated architecture
+
+The normal entry point has the following hierarchy.
+
+```text
+StrictMode
+  AppProvider
+    App
+      ThemeSync
+      DashboardLayout
+        header
+          ThemeToggle (memoized, dispatch context only)
+        archive navigation
+        EvidenceDashboard (keyed by activeTab, owns page)
+          EvidenceGrid
+            EvidenceCard (keyed by clip._id)
+          Pagination
+```
+
+AppProvider nests AppStateContext.Provider around AppDispatchContext.Provider as required by the slide. Initial shared state is `{ theme: 'dark', activeTab: 'reels' }`. The pure reducer accepts TOGGLE_THEME and SET_ACTIVE_TAB actions, preserves input objects, and performs only state calculations. ThemeSync handles document.documentElement.dataset.theme in an effect depending on theme.
+
+DashboardLayout reads shared state and dispatches section changes from native buttons with aria-pressed. Reels and Documents are the UI sections chosen for this shell. It filters demonstration records during render. EvidenceDashboard's activeTab key resets its local page to 1 on section changes. Theme changes preserve the key and page. Page updates stay within EvidenceDashboard, leaving the header outside the updating subtree. ThemeToggle reads dispatch only and uses memo to avoid parent-driven updates.
+
+EvidenceGrid computes totalPages, startIdx, and visibleItems directly during render using the slide formulas. Its local page parameter is bounded before slicing. Empty data has one empty page. EvidenceDashboard corrects out-of-range page state with a guarded self-update when data size changes. Derived arrays and counts are calculated values. CSS handles responsiveness with inline-size containment and 36rem/60rem container breakpoints. No resize listener is needed.
+
+## Verify ThemeToggle with React DevTools Profiler
+
+**Status — Not Verified.** No Profiler recording was obtained in the available browser automation. A DevTools hook existed but reported zero registered renderers. The automated tests independently observed no extra ThemeToggle renders on page changes.
+
+Install or enable the official React Developer Tools extension for the browser. It adds Components and Profiler panels to browser DevTools. [React Developer Tools documentation](https://react.dev/learn/react-developer-tools)
+
+1. Run npm run dev from EX0 and open the printed local URL in the browser with the extension enabled.
+2. Open browser DevTools and confirm that Components shows AppProvider, DashboardLayout, ThemeToggle, and EvidenceDashboard.
+3. Wait for the initial render, keep Reels selected, and open the Profiler panel.
+4. Start recording, click Next, click Previous, and stop recording. Keep the theme and archive section unchanged during this recording.
+5. Inspect each page-change commit. EvidenceDashboard and its relevant descendants should update. ThemeToggle should have no render caused by either page change. Initial StrictMode mount renders are outside this recording.
+6. Save the actual recording or screenshots and record browser/version, steps, observed result, and date. Change the status to Verified only after inspecting the recording. If ThemeToggle renders, record the observation and investigate context subscriptions, changing props, and ancestor updates.
+
+Run a separate interaction check for theme changes and archive navigation. Confirm dark → light → dark, Documents selection with page reset, and keyboard focus through all enabled controls.
+
+## Sprint 1 validation
+
+Agent verification on December 4, 2026 passed npm ci, npm run lint with zero warnings, npm test with 35 tests, and npm run build after a clean dependency installation.
+
+The dashboard tests first failed because DashboardLayout.jsx was missing. Implementation then passed all existing and new tests. Refactor review retained the existing provider and pagination boundaries and centralized archive composition in DashboardLayout.
+
+Coverage includes reducer immutability using frozen state/actions, unknown actions, theme synchronization, active-tab updates, pagination boundaries and empty arrays, data/pageSize changes, stable card identity after reorder, and ThemeToggle render isolation in the integrated App. The test suite contains 8 Node reducer tests and 27 Vitest DOM tests.
+
+Chrome checks of the final shell passed at 320 × 640, 375 × 812, 768 × 1024, and 1440 × 900. Grid columns were 1, 1, 2, and 3 with no horizontal overflow. All five controls measured at least 44 × 44px. Reels and Documents navigation was reachable with Tab and Enter, exposed its selected state, and retained a 3px focus outline. The page has one main landmark and two named navigation landmarks. Browser interaction confirmed that changing sections resets page while preserving theme, and the Documents final page has one card with Next disabled.
+
+Earlier checks below record independent container resizing, long-title wrapping, enlarged text, and dark/light contrast. Physical devices, Safari/Firefox, actual browser zoom, forced-colors mode, assistive-technology testing, and React DevTools Profiler remain unverified.
+
+## Git history checkpoint
+
+The inspected history already contains six actual commits, including five for EX0. The minimum two atomic commits is satisfied. Representative commits are 4ea22d3 for reducer/context architecture, 6552ab7 for theme behavior, b318c44 for pagination, and 494b275 for responsive styling. Sprint 1 integration changes are currently uncommitted.
+
+Run `git log --oneline -- .` from EX0 to inspect its real history. AI_FAILURE_AUDIT.md records two actual tooling failures and their agent-verified corrections.
 
 `npm test` runs both Node reducer tests and Vitest DOM tests. React DevTools Profiler checks remain pending. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
 

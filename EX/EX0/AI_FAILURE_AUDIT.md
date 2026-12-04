@@ -2,7 +2,54 @@
 
 ## Current record
 
-Actual AI failures observed during EX0 scaffold initialization, planning, state management, ThemeToggle, pagination, and responsive layout development so far — 0.
+Actual AI failures observed during EX0 development so far — 2.
+
+## Failure 1 — Incompatible lint dependency selection
+
+### Hallucination Tracking
+
+During Sprint 1 integration, the agent assumed that installing the current ESLint and React lint plugin together would resolve compatible versions.
+
+The actual command was `npm install -D eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react globals --fetch-retries=0 --fetch-timeout=30000`. It exited with code 1. Observed npm output included the following lines.
+
+```text
+npm error code ERESOLVE
+npm error Found: eslint@10.16.0
+npm error Conflicting peer dependency: eslint@9.39.5
+npm error peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
+```
+
+### Engineering Analysis
+
+The agent chose unqualified current versions before checking the plugin's supported ESLint major. The React plugin did not accept ESLint 10. Dependency installation stopped, blocking the requested lint verification. This was a tooling compatibility mistake.
+
+### Verified Manual Fix
+
+The agent first tried ESLint 9, which installed but reported that the version was unsupported. The final correction uses ESLint 10 with @eslint/js 10 and eslint-plugin-react-hooks, whose installed peer metadata explicitly accepts ESLint 10. The unnecessary eslint-plugin-react dependency was removed. ESLint's unused-variable rule allows PascalCase JSX bindings.
+
+Agent verification completed successfully with npm run lint, npm test (35 tests), npm run build, and npm ls --depth=0. The final installed list contains ESLint 10.16.0 and no eslint-plugin-react. No human manual verification has been supplied.
+
+## Failure 2 — Clean install attempted while Vite held a native module
+
+### Hallucination Tracking
+
+During standalone-install verification, the agent ran npm ci while its own Vite preview was still running on Windows. The agent assumed the dependency tree could be replaced while the server was active.
+
+The actual command was `npm ci --fetch-retries=0 --fetch-timeout=30000`. It exited with code 1. Observed output included the following lines.
+
+```text
+npm error code EPERM
+npm error syscall unlink
+npm error path C:\Users\PC\Documents\WEB-LAB05\EX\EX0\node_modules\@rolldown\binding-win32-x64-msvc\rolldown-binding.win32-x64-msvc.node
+```
+
+### Engineering Analysis
+
+The running Vite process had loaded the Rolldown native binding. Windows prevented npm from unlinking the file. The failed clean install interrupted dependency replacement and required recovery before final checks. The agent should have stopped its own server before npm ci.
+
+### Verified Manual Fix
+
+The agent stopped its owned Vite process, then reran npm ci with the same options. Installation succeeded, adding 200 packages and auditing 201 packages with 0 vulnerabilities. npm run lint passed, npm test passed all 35 tests, and npm run build passed. Recovery was verified by the agent. No human manual verification has been supplied.
 
 The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Full dashboard verification remains pending.
 
@@ -43,6 +90,16 @@ Before styling, the Chrome contract check returned false with gridDisplay block,
 After styling, Chrome confirmed inline-size containment, grid layout, and shell minimum height matching the viewport. Checks covered 320, 375, 768, and 1440px viewports with no horizontal overflow, independent container widths producing 1/2/3 columns, long-title wrapping, text enlargement, control dimensions, keyboard focus, and color contrast. npm test passed 31 tests, npm run build passed, and git diff --check passed. README.md records observed measurements and verification limits.
 
 No legacy React 7 source or 800px container was present. No actual AI failure was observed in this task. Physical device behavior, other browser engines, actual browser zoom, forced-colors mode, and React DevTools Profiler remain unverified.
+
+## Sprint 1 integration verification evidence
+
+The new dashboard test suite first failed to resolve the missing DashboardLayout.jsx. Existing tests passed. This was the intentional TDD stage and is excluded from AI failures.
+
+Final clean-install verification passed npm ci, lint, 35 tests, and build. Tests cover the pure reducer and frozen inputs, both contexts, theme synchronization, selected archive sections, keyboard navigation, page resets, boundaries, stable card keys, and ThemeToggle render isolation through App. Chrome checked the integrated layout at 320, 375, 768, and 1440px with no overflow and all controls at least 44 × 44px. Browser checks confirmed section switching, theme preservation, final-page controls, navigation landmarks, and visible focus.
+
+React DevTools Profiler status is **Not Verified**. The inspected browser exposed a DevTools hook with zero registered renderers, and no usable Profiler panel/recording was obtained through the available automation. Automated render spies passed. They do not provide a React DevTools Profiler recording. README.md contains the manual verification procedure.
+
+The agent inspected six actual Git commits, five affecting EX0. The minimum two-commit requirement is satisfied by existing history. No commit was created during Sprint 1 integration.
 
 ## Recording rules
 
