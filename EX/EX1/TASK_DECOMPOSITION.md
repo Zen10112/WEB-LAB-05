@@ -4,7 +4,7 @@
 
 Exercise 1.1 builds a viewport-height vertical reels frontend. Exercise 1.2 builds an Express 5/Mongoose 8 backend with atomic endorsements. Sprint 2 connects the ReelCard UI to PATCH /api/v2/reels/:id/endorse and verifies media lifecycle and concurrent increments.
 
-Exercise 1.1 layout, observer lifecycle, and native marquee/controls are implemented. Backend and Sprint 2 integration tasks remain pending. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
+Exercise 1.1 and the basic backend model, listing API, and seed are implemented. Atomic endorsement and Sprint 2 integration tasks remain pending. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
 
 ## Boundaries and technical contracts
 
@@ -16,7 +16,7 @@ Exercise 1.1 layout, observer lifecycle, and native marquee/controls are impleme
 - endorsements follows the slide schema `{ type: Number, default: 0, min: 0 }`. Atomic updates use findByIdAndUpdate(id, { $inc: { endorsements: 1 } }, { new: true, runValidators: true }).
 - Mongoose update validators do not validate every update operator. Do not claim runValidators enforces the schema minimum for $inc. The contract's increment is always positive, and controlled fixture creation must start from valid numeric values. [Mongoose 8 validation documentation](https://mongoosejs.com/docs/8.x/docs/validation.html#update-validators-only-run-for-some-operations)
 - The supplied PATCH route returns the updated reel, or 404 with `{ error: 'Reel not found' }` for an absent valid ID. Plan 400 for malformed IDs and centralized error handling for unexpected failures.
-- A GET /api/v2/reels listing route is a proposed integration contract for loading the feed. Confirm its response shape in the listing task. The PATCH path and atomic increment come directly from the supplied slide.
+- GET /api/v2/reels returns a JSON array of stored reels sorted by _id, with numeric endorsements. The implemented schema also includes posterUrl, description, and label for the existing frontend. The PATCH path and atomic increment remain the later slide contract.
 - No old source is present. Legacy ticker, MUI, callbacks, connection flags, and string likes are inspection criteria if old code is later supplied. Their absence is recorded honestly.
 
 ## Planned files
@@ -32,7 +32,7 @@ Exercise 1.1 layout, observer lifecycle, and native marquee/controls are impleme
 | backend/src/middleware/errorHandler.js | Consistent 400/404/500 behavior without leaking internal diagnostics to clients. |
 | backend/src/seed.js | Idempotent sample records scoped to lab05_ex1. Existing unrelated records are preserved. |
 
-These files are planned. The initial backend contains app.js and server.js only. Frontend contains its root JSX entry and base styles.
+Frontend components, backend Reel model, GET listing, shared database connection, and seed are implemented. The atomic route, frontend API helper, and dedicated future middleware remain planned. Basic JSON error handling is currently in app.js.
 
 ## Task 1 — Viewport and vertical snap layout
 
@@ -110,3 +110,5 @@ These files are planned. The initial backend contains app.js and server.js only.
 Tasks 1–3 are complete with vertical snap layout, IntersectionObserver at 0.75, rejected-play handling, observer/media cleanup, and CSS marquee with native keyboard-operable pause/resume control and reduced-motion support. Endorse remains disabled pending API integration.
 
 All 7 frontend tests and build pass. Real Chrome checks confirmed muted autoplay, offscreen pause, and rapid-scroll behavior. Text enlargement exposed a layout defect in the previous task, which is recorded in the audit. Backend features, full Sprint 2 verification, measured 60fps performance, and student manual verification remain pending. Backend source is unchanged by the Exercise 1.1 completion task.
+
+Tasks 4–5 are now complete for the basic backend. Eight backend tests, syntax checks, seed CLI, and a real startup/GET check passed against local lab05_ex1. The collection originally had 0 records and now contains three demonstration records. The seed preserves existing data on repeated execution. Atomic endorsement, Task 7 frontend wiring, stress verification, measured 60fps, and student manual checks remain pending. EX1-AI-004 records a corrected test-harness cleanup error.

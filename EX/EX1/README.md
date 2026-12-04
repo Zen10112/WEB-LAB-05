@@ -4,7 +4,7 @@ This independent project will combine Exercise 1.1 vertical reels, Exercise 1.2 
 
 ## Current scope
 
-Exercise 1.1 displays three vertical demo reels with visibility-based muted playback, native video controls, a CSS audio-text marquee, and accessible animation controls. Endorse buttons remain disabled with sample counts while backend integration awaits its task. The backend retains its connection scaffold. Business routes, schemas, seed data, live counters, and frontend/backend integration remain planned in TASK_DECOMPOSITION.md.
+Exercise 1.1 displays three vertical demo reels with visibility-based muted playback, native video controls, a CSS audio-text marquee, and accessible animation controls. The basic backend now provides a Reel model, GET listing API, and idempotent demo seed on local MongoDB. Endorse buttons retain sample counts while atomic endorsements and frontend/backend integration await their tasks.
 
 The current layout runs with npm run dev:frontend alone. The footage is bundled locally, so the layout needs no backend connection.
 
@@ -30,7 +30,7 @@ npm run dev:frontend
 npm run dev:backend
 ```
 
-The frontend terminal prints its Vite URL. The backend listens on http://127.0.0.1:3001 after MongoDB connects. The scaffold has no API routes, so requests currently receive Express's default 404 response. Startup reports an error if MongoDB is unavailable.
+The frontend terminal prints its Vite URL. The backend listens on http://127.0.0.1:3001 after MongoDB connects. GET /api/v2/reels returns the listing. Unknown routes return JSON 404. Startup reports an error if MongoDB is unavailable.
 
 ## Checks
 
@@ -38,9 +38,10 @@ The frontend terminal prints its Vite URL. The backend listens on http://127.0.0
 npm run build
 npm run check:backend
 npm test
+npm run test:backend
 ```
 
-The first command builds the frontend. The second checks backend JavaScript syntax. npm test runs the frontend Vitest/jsdom tests. Actual browser media observations are recorded below. Measured 60fps performance and database-counter concurrency remain pending.
+The first command builds the frontend. The second checks backend JavaScript syntax. npm test runs frontend tests. npm run test:backend runs Node model tests and integration tests against local lab05_ex1. The backend tests upsert the same three demonstration records used by the seed command and verify that reseeding preserves existing records. Actual browser media observations are recorded below. Measured 60fps performance and database-counter concurrency remain pending.
 
 ## Structure
 
@@ -71,6 +72,13 @@ EX1/
     src/
       app.js
       server.js
+      database.js
+      seed.js
+      data/demoReels.js
+      models/Reel.js
+      models/Reel.test.js
+      routes/reels.js
+      routes/reels.test.js
   TASK_DECOMPOSITION.md
   README.md
   AI_FAILURE_AUDIT.md
@@ -144,3 +152,39 @@ Agent-run checks on December 4, 2026 followed Contract → Fail Test → Impleme
 - Reduced-motion emulation produced animation-name none, wrapping text, and a hidden animation button. Desktop rendering was also inspected at 1440 × 900.
 
 Autoplay rejection, unmount, and late-promise behavior were verified with controlled test mocks. Real-browser playback was checked with the bundled video. Physical devices, other browser engines, screen-reader behavior, actual browser zoom, and measured 60fps performance remain Not Verified. Endorse/backend behavior belongs to Exercise 1.2 and Sprint 2.
+
+## Basic backend — Exercise 1.2
+
+backend/src/database.js reads MONGODB_URI from the environment, falling back to mongodb://127.0.0.1:27017/lab05_ex1. The dbName option fixes this exercise's database to lab05_ex1. backend/.env is configured locally and ignored by Git. backend/.env.example contains the same local settings for fresh checkouts. Node's environment-file flag loads it from the backend workspace.
+
+The Reel schema includes required title/videoUrl, optional posterUrl/description/label, and endorsements as Number with default 0 and min 0. IDs use MongoDB ObjectId. The API and seed use async/await. The previous scaffold already had no Mongoose callbacks or obsolete connection flags, so implementation directly extends the current APIs.
+
+### Seed and run
+
+Start local MongoDB, then run these commands from EX1.
+
+```sh
+npm run seed
+npm run dev:backend
+```
+
+The seed uses three fixed ObjectIds and $setOnInsert upserts. Running it again preserves existing fields and endorsement counts. No migration was needed because the initial collection contained 0 records. Seed text explicitly labels the records as demonstrations. The media URLs refer to the existing files served by the frontend.
+
+### GET contract
+
+GET http://127.0.0.1:3001/api/v2/reels returns a JSON array sorted by _id. An empty collection returns an empty array. Each record includes _id, title, videoUrl, posterUrl, description, label, endorsements, and Mongoose version metadata. Endorsements is numeric.
+
+The three seed IDs end in 101, 102, and 103. Their counts initially equal 0. Unexpected route errors return status 500 with `{ "error": "Internal server error" }`. Unknown routes return status 404 with `{ "error": "Route not found" }`. The future PATCH endorsement route currently receives that 404 response.
+
+### Backend verification
+
+Agent-run checks on December 4, 2026 followed Contract → Fail Test → Implement → Refactor.
+
+- Initial backend tests failed with missing Reel.js/database.js imports before implementation.
+- After implementation and correction of a real mock-cleanup mistake, all 8 backend tests passed. They cover schema type/default/minimum, negative/nonnumeric validation, required fields, the real database connection, repeated seed preservation, GET response data, Express 5 async error propagation, and 404 routes.
+- npm run seed completed against lab05_ex1. Repeated runs left exactly the same three demonstration records with stable IDs and preserved counts.
+- npm run check:backend passed. Refactor extracted the connection function for reuse by startup, seed, and integration tests.
+- The normal npm start --workspace backend entry point loaded .env and listened at http://127.0.0.1:3001. A real HTTP GET returned status 200 and three reels, each with endorsements 0. The owned server was stopped after the check.
+- No new dependencies were needed. The model and API use the installed Express 5 and Mongoose 8.
+
+Atomic increments, concurrent endorsements, legacy-record conversion, and frontend API wiring remain pending. Student manual verification remains Not Verified.

@@ -4,6 +4,19 @@
 
 Three verified AI-generated failures were observed during the layout task. One affected production CSS and two affected development tooling. All were corrected and checked by the agent. Student manual verification remains Not Verified.
 
+The basic backend task identified one additional test-harness failure, EX1-AI-004 below. The current total is four verified AI-generated failures.
+
+## EX1-AI-004 — Incorrect Node mock restoration method
+
+- **Affected File** — backend/src/routes/reels.test.js, error-handler test cleanup.
+- **Original AI-Generated Snippet** — `stub.restore();` after `context.mock.method(Reel, 'find', ...)`.
+- **Evidence** — The first backend test run passed 7 of 8 tests and failed with `TypeError: stub.restore is not a function` at reels.test.js:63. Node API inspection reported stub.restore as undefined and stub.mock.restore as function.
+- **Engineering Analysis / Root Cause** — The agent used a restoration convention from other mocking APIs. Node's mocked function exposes its restoration operation through the mock property. Cleanup failed after the route error assertions.
+- **Corrected Production Code** — Not Applicable to application code. The test correction is `stub.mock.restore();`.
+- **Verification Method** — Rerun backend tests against local lab05_ex1 and check error-handler assertions and teardown.
+- **Verification Result** — All 8 backend tests passed after correction, including the error-handler test. Seed CLI and backend syntax checks also passed. The real startup/GET check returned status 200 and three records.
+- **Status** — Detected & Fixed by the agent. Student manual verification is Not Verified.
+
 ## EX1-AI-001 — Incorrect nested npm argument forwarding
 
 - **Affected File** — Development command only. The repository's existing scripts were valid.
@@ -110,10 +123,18 @@ Agent-run initialization checks passed dependency installation, frontend build, 
 
 ## Exercise 1.1 completion evidence
 
-No additional verified AI-generated failure was identified in this task. The three earlier entries remain the actual failure count.
+No additional verified AI-generated failure was identified in the Exercise 1.1 completion task. The count at that checkpoint was three. The later backend test-harness failure is recorded as EX1-AI-004.
 
 Before implementation, npm test reported six observer test failures and a missing AudioMarquee import. This was the intentional TDD stage and is excluded from failure counts. After implementation, all 7 tests passed and the production build passed. Tests cover threshold boundaries, rejected playback, offscreen pause, cleanup, obsolete callbacks, delayed play resolution, replacement lifecycles, and keyboard marquee controls.
 
 Real Chrome playback at 375 × 812 showed paused states [false, true, true] initially, then [true, false, true] after scrolling to the second card, and [true, true, false] after rapid scrolling ended on the third. The marquee pause control produced animation-play-state paused. Reduced-motion emulation disabled animation. Agent browser checks are distinct from student manual verification, which remains Not Verified.
 
 No legacy react-ticker or MUI v4 source was present. Native controls and CSS keyframes were implemented directly. No legacy example was counted as an AI failure.
+
+## Basic backend verification evidence
+
+Before implementing the model and connection module, the backend tests intentionally failed with ERR_MODULE_NOT_FOUND. This expected TDD result is excluded. The first implementation run exposed the real mock-restoration failure described in EX1-AI-004. After correction, all 8 backend tests passed against MongoDB Local lab05_ex1.
+
+The initial collection count was 0. Seed upserts inserted three explicitly illustrative records. Repeated runs preserved existing records and numeric counts. The seed CLI and syntax checks passed. The actual server startup read backend/.env, listened on port 3001, and returned status 200 with three reels through GET /api/v2/reels. The server was stopped after verification.
+
+No legacy Mongoose callbacks or obsolete connection flags existed in the scaffold. Atomic endorsement, concurrency, frontend API integration, and student manual verification remain Not Verified. Current verified AI failure count is four, with all four corrected by the agent.
