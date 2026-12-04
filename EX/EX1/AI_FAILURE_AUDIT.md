@@ -104,6 +104,16 @@ Use Detected & Fixed, Detected & Unresolved, Not Detected, Not Applicable, or No
 
 ## Verification limits
 
-Feature tests, real media lifecycle, measured 60fps performance, MongoDB counter atomicity, concurrent requests, and student manual verification remain Not Verified.
+Exercise 1.1 now has agent-run feature tests and real Chrome playback observations. Measured 60fps performance, MongoDB counter atomicity, concurrent requests, physical-device coverage, and student manual verification remain Not Verified.
 
 Agent-run initialization checks passed dependency installation, frontend build, backend syntax validation, an ephemeral Express HTTP check with the expected 404, and a read-only Mongoose connection/ping to lab05_ex1. README.md records the exact scope of these checks. No feature result is inferred from scaffold verification.
+
+## Exercise 1.1 completion evidence
+
+No additional verified AI-generated failure was identified in this task. The three earlier entries remain the actual failure count.
+
+Before implementation, npm test reported six observer test failures and a missing AudioMarquee import. This was the intentional TDD stage and is excluded from failure counts. After implementation, all 7 tests passed and the production build passed. Tests cover threshold boundaries, rejected playback, offscreen pause, cleanup, obsolete callbacks, delayed play resolution, replacement lifecycles, and keyboard marquee controls.
+
+Real Chrome playback at 375 × 812 showed paused states [false, true, true] initially, then [true, false, true] after scrolling to the second card, and [true, true, false] after rapid scrolling ended on the third. The marquee pause control produced animation-play-state paused. Reduced-motion emulation disabled animation. Agent browser checks are distinct from student manual verification, which remains Not Verified.
+
+No legacy react-ticker or MUI v4 source was present. Native controls and CSS keyframes were implemented directly. No legacy example was counted as an AI failure.

@@ -4,7 +4,7 @@
 
 Exercise 1.1 builds a viewport-height vertical reels frontend. Exercise 1.2 builds an Express 5/Mongoose 8 backend with atomic endorsements. Sprint 2 connects the ReelCard UI to PATCH /api/v2/reels/:id/endorse and verifies media lifecycle and concurrent increments.
 
-The scaffold and Task 1 layout are implemented. Tasks 2–10 retain the remaining work described below. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
+Exercise 1.1 layout, observer lifecycle, and native marquee/controls are implemented. Backend and Sprint 2 integration tasks remain pending. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
 
 ## Boundaries and technical contracts
 
@@ -107,6 +107,6 @@ These files are planned. The initial backend contains app.js and server.js only.
 
 ## Current checkpoint
 
-Task 1 is complete with ReelsFeed, ReelCard, local demo video/poster, sample metadata/counts, native manual video controls, and scroll snapping. Basic named controls and focus styles are present. Endorse remains disabled pending API integration. Task 3's marquee and further control behavior remain pending.
+Tasks 1–3 are complete with vertical snap layout, IntersectionObserver at 0.75, rejected-play handling, observer/media cleanup, and CSS marquee with native keyboard-operable pause/resume control and reduced-motion support. Endorse remains disabled pending API integration.
 
-Build and browser layout checks passed. Text enlargement exposed a real fixed-card-height defect, which was corrected and recorded. Autoplay, IntersectionObserver, backend features, measured 60fps performance, and student manual verification remain pending. No backend file was changed for the layout task.
+All 7 frontend tests and build pass. Real Chrome checks confirmed muted autoplay, offscreen pause, and rapid-scroll behavior. Text enlargement exposed a layout defect in the previous task, which is recorded in the audit. Backend features, full Sprint 2 verification, measured 60fps performance, and student manual verification remain pending. Backend source is unchanged by the Exercise 1.1 completion task.

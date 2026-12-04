@@ -4,7 +4,7 @@ This independent project will combine Exercise 1.1 vertical reels, Exercise 1.2 
 
 ## Current scope
 
-The Exercise 1.1 layout displays three vertical demo reels with native video controls, clip details, disabled Endorse buttons, and sample endorsement counts. The backend retains its connection scaffold. Autoplay, visibility-based pause, business routes, schemas, seed data, live counters, and frontend/backend integration remain planned in TASK_DECOMPOSITION.md.
+Exercise 1.1 displays three vertical demo reels with visibility-based muted playback, native video controls, a CSS audio-text marquee, and accessible animation controls. Endorse buttons remain disabled with sample counts while backend integration awaits its task. The backend retains its connection scaffold. Business routes, schemas, seed data, live counters, and frontend/backend integration remain planned in TASK_DECOMPOSITION.md.
 
 The current layout runs with npm run dev:frontend alone. The footage is bundled locally, so the layout needs no backend connection.
 
@@ -37,9 +37,10 @@ The frontend terminal prints its Vite URL. The backend listens on http://127.0.0
 ```sh
 npm run build
 npm run check:backend
+npm test
 ```
 
-The first command builds the frontend. The second checks backend JavaScript syntax. Feature test tooling will be selected when the relevant task is assigned. These checks alone establish no autoplay, 60fps, database-counter, concurrency, or accessibility result.
+The first command builds the frontend. The second checks backend JavaScript syntax. npm test runs the frontend Vitest/jsdom tests. Actual browser media observations are recorded below. Measured 60fps performance and database-counter concurrency remain pending.
 
 ## Structure
 
@@ -61,6 +62,7 @@ EX1/
       components/
         ReelsFeed.jsx
         ReelCard.jsx
+        AudioMarquee.jsx
       data/
         demoReels.js
   backend/
@@ -121,3 +123,24 @@ Agent-run checks on December 4, 2026 followed Contract → Fail Test → Impleme
 - Mobile and landscape screenshots were reviewed for spacing, text wrapping, video cropping, and clip information. Source review confirmed no scroll listener or state updates.
 
 Measured 60fps performance, physical mobile devices, screen-reader testing, Safari/Firefox, visibility-based playback, and backend integration remain Not Verified. Enlarged text is a browser CSS check, and actual browser zoom remains Not Verified.
+
+## Exercise 1.1 playback and marquee
+
+ReelCard follows the slide's ref/effect/IntersectionObserver structure with threshold 0.75. A card plays only when isIntersecting is true and intersectionRatio is at least 0.75. Otherwise its video pauses. play() rejection is caught, and native controls remain available when browser autoplay policy blocks playback. Cleanup disconnects the observer and pauses its captured video.
+
+The small lifecycle ref prevents a delayed play completion from affecting a replacement effect. A delayed completion after leaving the visible range or unmounting pauses the old video. Visibility is tracked inside the effect and does not cause React scroll-state updates.
+
+AudioMarquee uses a CSS @keyframes transform animation with one accessible text copy. A native button pauses/resumes the text using Enter or Space. Focus styling and 44px minimum button dimensions follow the existing layout. prefers-reduced-motion disables the animation and shows static wrapping text. The animation control is hidden in that mode.
+
+### Verification
+
+Agent-run checks on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
+
+- Before implementation, the six observer tests failed because the existing card created no observer, and the marquee suite failed to import the missing component. These were intentional TDD failures.
+- After implementation, npm test passed all 7 tests. They cover the 0.75 boundary, lower visibility, offscreen pause, rejected play promises, cleanup, obsolete callbacks, delayed play completions, lifecycle replacement, and keyboard-operated marquee controls.
+- npm run build passed with 20 transformed modules. Refactor review retained observer logic in ReelCard and isolated only the reusable marquee UI.
+- Chrome at 375 × 812 confirmed the first real local video playing muted while the other two were paused. After scrolling to 812px, only the second video played. A rapid sequence of scroll positions ending at 1624px left the first two paused and the third playing.
+- Chrome confirmed animation-name marquee, the pause button changing to Resume text animation with computed animation-play-state paused, and a 44px control height. At 320 × 640 the content fit without horizontal overflow.
+- Reduced-motion emulation produced animation-name none, wrapping text, and a hidden animation button. Desktop rendering was also inspected at 1440 × 900.
+
+Autoplay rejection, unmount, and late-promise behavior were verified with controlled test mocks. Real-browser playback was checked with the bundled video. Physical devices, other browser engines, screen-reader behavior, actual browser zoom, and measured 60fps performance remain Not Verified. Endorse/backend behavior belongs to Exercise 1.2 and Sprint 2.

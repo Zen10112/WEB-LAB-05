@@ -139,6 +139,59 @@ button:focus-visible,
   cursor: not-allowed;
 }
 
+.audio-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.audio-marquee {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow: hidden;
+  color: #b8c4d0;
+}
+
+.audio-marquee span {
+  display: inline-block;
+  white-space: nowrap;
+  animation: marquee 12s linear infinite;
+}
+
+.audio-marquee[data-paused='true'] span {
+  animation-play-state: paused;
+}
+
+.marquee-control {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #6c7c8c;
+  border-radius: 0.25rem;
+  background: #222c36;
+  color: #f8fafc;
+  font: inherit;
+  cursor: pointer;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audio-marquee span {
+    animation: none;
+    white-space: normal;
+  }
+
+  .marquee-control {
+    display: none;
+  }
+}
+
 .reels-info {
   display: grid;
   align-content: center;
