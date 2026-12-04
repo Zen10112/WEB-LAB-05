@@ -4,7 +4,7 @@
 
 Exercise 1.1 builds a viewport-height vertical reels frontend. Exercise 1.2 builds an Express 5/Mongoose 8 backend with atomic endorsements. Sprint 2 connects the ReelCard UI to PATCH /api/v2/reels/:id/endorse and verifies media lifecycle and concurrent increments.
 
-Current work initializes scaffold and planning only. All feature tasks below await assignment. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
+The scaffold and Task 1 layout are implemented. Tasks 2–10 retain the remaining work described below. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
 
 ## Boundaries and technical contracts
 
@@ -107,4 +107,6 @@ These files are planned. The initial backend contains app.js and server.js only.
 
 ## Current checkpoint
 
-Scaffold and planning are initialized. Feature implementation, schemas, routes, seed data, frontend/backend integration, concurrency tests, performance measurements, and manual feature verification remain pending.
+Task 1 is complete with ReelsFeed, ReelCard, local demo video/poster, sample metadata/counts, native manual video controls, and scroll snapping. Basic named controls and focus styles are present. Endorse remains disabled pending API integration. Task 3's marquee and further control behavior remain pending.
+
+Build and browser layout checks passed. Text enlargement exposed a real fixed-card-height defect, which was corrected and recorded. Autoplay, IntersectionObserver, backend features, measured 60fps performance, and student manual verification remain pending. No backend file was changed for the layout task.

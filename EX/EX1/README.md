@@ -4,7 +4,9 @@ This independent project will combine Exercise 1.1 vertical reels, Exercise 1.2 
 
 ## Current scope
 
-Only scaffold and planning are implemented. The frontend displays a static placeholder. The backend initializes Express JSON parsing, connects to local MongoDB, and starts a loopback HTTP listener. Business routes, schemas, seed data, media lifecycle, counters, and frontend/backend integration are planned in TASK_DECOMPOSITION.md.
+The Exercise 1.1 layout displays three vertical demo reels with native video controls, clip details, disabled Endorse buttons, and sample endorsement counts. The backend retains its connection scaffold. Autoplay, visibility-based pause, business routes, schemas, seed data, live counters, and frontend/backend integration remain planned in TASK_DECOMPOSITION.md.
+
+The current layout runs with npm run dev:frontend alone. The footage is bundled locally, so the layout needs no backend connection.
 
 EX1 was empty before initialization. No legacy frontend/backend code was available to inspect for the slide's historical bugs.
 
@@ -49,10 +51,18 @@ EX1/
     package.json
     vite.config.js
     index.html
+    public/media/
+      keyboard-demo.webm
+      keyboard-demo.jpg
     src/
       main.jsx
       App.jsx
       styles.css
+      components/
+        ReelsFeed.jsx
+        ReelCard.jsx
+      data/
+        demoReels.js
   backend/
     package.json
     .env.example
@@ -84,4 +94,30 @@ Agent-run checks on December 4, 2026 produced the following results.
 - A temporary HTTP listener using the actual Express app returned the expected 404 and was closed after the check.
 - Mongoose connected to mongodb://127.0.0.1:27017/lab05_ex1 and a database ping succeeded. The connection was then closed. No records were written.
 
-Browser rendering, live video behavior, feature endpoints, database writes/atomicity, concurrency, and student manual verification remain Not Verified. These belong to later tasks.
+At the initialization checkpoint, browser rendering, live video behavior, feature endpoints, database writes/atomicity, concurrency, and student manual verification were Not Verified. Subsequent layout checks are recorded below.
+
+## Vertical Reels layout
+
+ReelsFeed maps stable demo IDs to ReelCard. Its focusable scrolling region uses height 100dvh, overflow-y auto, and scroll-snap-type y mandatory. Every reel uses scroll-snap-align start and min-height 100dvh. Flex layout allows cards to grow for enlarged text. The video fills a flexible frame with object-fit cover. Native browser controls support manual playback. A final information panel explains the sample footage and attribution.
+
+Each Endorse button is disabled and associated with the visible Endorsement API pending message. Counts are labeled sample. No click handler increments a local counter. There is no scroll event handler, React scroll state, IntersectionObserver, or autoplay attribute in this layout task.
+
+### Demonstration media
+
+All three cards reuse Speed typing with dvorak by Enteryourname0000 under CC0 1.0. This generic keyboard clip is a Handcam POV layout placeholder. Card titles, descriptions, and counts are fictional examples. A local poster was extracted from the bundled video at 0.1 seconds. Source information and license are available on the original file page. [Wikimedia Commons media source](https://commons.wikimedia.org/wiki/File:Speed_typing_with_dvorak.webm)
+
+The video is 1280 × 720, approximately 76.909 seconds, and 5,534,083 bytes. The same source is reused deliberately to keep this layout task small.
+
+### Layout verification
+
+Agent-run checks on December 4, 2026 followed Contract → Fail Test → Implement → Refactor.
+
+- Before implementation, Chrome found neither reels-feed nor reel-card in the scaffold.
+- After implementation and the text-enlargement correction, npm run build passed with 19 transformed modules.
+- Chrome checked 320 × 640, 375 × 812, 768 × 1024, 1440 × 900, and 844 × 390. Feed/card heights matched the viewport at normal text size, with no horizontal overflow and object-fit cover.
+- At 320 × 640 with root text increased to 200%, the first card grew to 1701px and its content fit within it. The fixed-height version had previously overflowed. AI_FAILURE_AUDIT.md records the actual failure and correction.
+- Tab focused the feed, and PageDown moved scrollTop to 640px with card starts at 0, 640, and 1280px. Computed scroll snapping was y mandatory.
+- Endorse buttons measured approximately 90.67 × 44px on mobile and remained disabled. Videos loaded locally, had no autoplay flag, and were paused at startup.
+- Mobile and landscape screenshots were reviewed for spacing, text wrapping, video cropping, and clip information. Source review confirmed no scroll listener or state updates.
+
+Measured 60fps performance, physical mobile devices, screen-reader testing, Safari/Firefox, visibility-based playback, and backend integration remain Not Verified. Enlarged text is a browser CSS check, and actual browser zoom remains Not Verified.

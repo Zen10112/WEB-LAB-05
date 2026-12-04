@@ -1,6 +1,16 @@
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
+  color-scheme: dark;
+  color: #f8fafc;
+  background: #101419;
+  font-synthesis: none;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
@@ -8,5 +18,170 @@ body {
 }
 
 main {
+  min-width: 0;
+}
+
+a {
+  color: #b6d5ed;
+}
+
+a:focus-visible,
+button:focus-visible,
+.reels-feed:focus-visible {
+  outline: 3px solid #82caff;
+  outline-offset: -3px;
+}
+
+.reels-feed {
+  height: 100dvh;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+}
+
+.reel-card,
+.reels-info {
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  overflow-wrap: anywhere;
+}
+
+.reel-card {
+  display: flex;
+  flex-direction: column;
+  max-width: 70rem;
+  margin-inline: auto;
+  padding: 1rem;
+  gap: 1rem;
+  border-bottom: 1px solid #36414d;
+}
+
+.reel-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.reel-header p,
+.reel-details p {
+  margin: 0;
+}
+
+.archive-name {
+  font-weight: 600;
+}
+
+.demo-label,
+.reel-label,
+.endorsement-note,
+.endorsement-count span {
+  color: #b8c4d0;
+  font-size: 0.875rem;
+}
+
+.reel-help-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.reel-video-frame {
+  position: relative;
+  flex: 1 0 10rem;
+  min-height: 10rem;
+  min-width: 0;
+  overflow: hidden;
+  background: #050607;
+}
+
+.reel-video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reel-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.reel-copy {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+
+.reel-copy h2 {
+  margin-block: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.reel-endorsement {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.reel-endorsement button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: #b8c4d0;
+  background: #222c36;
+  border: 1px solid #6c7c8c;
+  border-radius: 0.25rem;
+  cursor: not-allowed;
+}
+
+.reels-info {
+  display: grid;
+  align-content: center;
+  max-width: 46rem;
+  margin-inline: auto;
   padding: 1.5rem;
+}
+
+.reels-info a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 36rem) {
+  .reel-card {
+    padding: 0.75rem;
+    gap: 0.75rem;
+  }
+
+  .reel-copy {
+    flex-basis: 100%;
+  }
+
+  .reel-endorsement {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .endorsement-note {
+    grid-column: 2;
+  }
 }
