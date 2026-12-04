@@ -16,6 +16,12 @@
   --focus: #075985;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   background: var(--background);
@@ -23,7 +29,20 @@ body {
 }
 
 main {
-  padding: 1.5rem;
+  width: 100%;
+  max-width: 76rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+section {
+  margin-block: 1.5rem;
 }
 
 .theme-toggle,
@@ -45,9 +64,32 @@ main {
   outline-offset: 3px;
 }
 
+.evidence-container {
+  container-type: inline-size;
+  container-name: evidence;
+}
+
+.grid-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@container evidence (min-width: 36rem) {
+  .grid-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container evidence (min-width: 60rem) {
+  .grid-layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .evidence-card {
+  min-width: 0;
   padding: 1rem;
-  margin-block: 1rem;
   border: 1px solid currentColor;
   border-radius: 0.375rem;
 }
@@ -56,11 +98,16 @@ main {
   margin-top: 0;
 }
 
+.evidence-card p {
+  margin-bottom: 0;
+}
+
 .pagination {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
+  margin-top: 1rem;
 }
 
 .pagination button:disabled {

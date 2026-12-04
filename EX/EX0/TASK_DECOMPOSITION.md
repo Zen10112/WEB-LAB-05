@@ -2,7 +2,7 @@
 
 ## Scope and workflow
 
-Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Exercise 0.1 and derived pagination are complete. Container queries and the Sprint 1 dashboard shell remain pending.
+Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Exercises 0.1 and 0.2 are complete. The full Sprint 1 dashboard shell remains pending.
 
 For every task, confirm its contract, run a relevant test that fails for the expected missing behavior, implement the smallest change, and refactor with passing checks. Planned checks are acceptance criteria until actual evidence is recorded. Use React built-in state tools and CSS.
 
@@ -40,7 +40,7 @@ The reducer, provider, theme components, grid, cards, and pagination are impleme
 | `src/components/EvidenceCard.jsx` | `{ clip }` | Semantic evidence item showing supplied fixture content. Define media fields only when required by its task. |
 | `src/components/Pagination.jsx` | `{ page, totalPages, onPageChange }` | Native buttons request valid page numbers. Clamp page to the range 1..totalPages, where totalPages is a positive integer. Disable previous at 1 and next at totalPages. Show current page status. |
 | `src/App.jsx` | No props | Compose ThemeSync, memoized ThemeToggle, and EvidenceDashboard as siblings. Supply 13 fictional fixtures with explicit demonstration labels. AppProvider is mounted in main.jsx. |
-| `src/styles.css` | Theme and container size | Style the future shell with `100dvh`, CSS container queries, and touch targets at least 44 × 44 CSS pixels. |
+| `src/styles.css` | Theme and container size | Shell min-height 100dvh, fluid width/padding, named inline-size evidence container, grid columns at 36rem/60rem container widths, wrapping content, and touch targets at least 44 × 44 CSS pixels. |
 
 For valid inputs, grid slicing follows the supplied JSX contract exactly. Grid normalizes its local page parameter before slicing for out-of-range callers. Page inputs are integers and pageSize is a positive integer. Dashboard owns the valid page range `1..totalPages`. Empty clips produce one empty page with disabled navigation. Dataset changes derive a valid page during render and correct the stored page with a guarded self-update. No effect stores sliced data.
 
@@ -114,6 +114,7 @@ Current task status follows the completed work.
 - Task 2 implementation, production build, and provider consumer tests are complete.
 - Task 3 is complete. Theme and keyboard DOM tests pass. Real Chrome verified keyboard focus, focus outline, and dark/light switching.
 - Task 4 is complete with 18 pagination test cases and a working sample list under App.
-- Tasks 5–6 await assignment. The pagination owner is implemented. Full Sprint 1 shell integration remains pending.
-- Task 7 has 8 Node reducer tests and 23 Vitest DOM tests. App page changes preserve theme and do not rerender ThemeToggle in the automated test. Browser pagination and React DevTools Profiler checks remain pending.
+- Task 5 is complete. Chrome checked 320, 375, 768, and 1440px viewports, independent container resizing, long-title wrapping, 200% root text, focus, touch targets, and contrast. Detailed results and untested environments are in README.md.
+- Task 6 awaits assignment. The pagination owner is implemented. Full Sprint 1 shell integration remains pending.
+- Task 7 has 8 Node reducer tests and 23 Vitest DOM tests. Chrome pagination checks passed. App page changes preserve theme and do not rerender ThemeToggle in the automated test. React DevTools Profiler, other browsers, and physical devices remain pending.
 - Task 8 is maintained continuously. Current actual AI failure count is 0.

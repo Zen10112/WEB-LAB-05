@@ -4,7 +4,7 @@ One independent React + Vite project for Exercise 0.1 (Pure useReducer & Split C
 
 ## Current status
 
-Exercise 0.1 and Exercise 0.2 pagination are implemented. The page combines the theme button with a sample evidence list and pagination. Container queries and the Sprint 1 dashboard shell await their tasks. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
+Exercise 0.1 and Exercise 0.2 are implemented. The page combines the theme button with a responsive sample evidence grid and pagination. The full Sprint 1 dashboard shell awaits its task. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
 
 The EX0 folder was empty before initialization. No legacy React 3, 6, 7, or 8 source was supplied here. The assignment's legacy bugs are acceptance criteria for later tasks. Any later supplied source must be inspected before changes.
 
@@ -134,4 +134,34 @@ Agent verification on December 4, 2026 followed Contract → Fail Test → Imple
 - npm run build passed. Source review found useEffect only in ThemeSync, with page as the only pagination state. Refactor review retained the direct calculations and small component boundaries.
 - Legacy React 8 source was unavailable, so historical initialization, derived state, and key bugs could not be reproduced. Implementation follows the Code Contract directly.
 
-Pagination verification used jsdom. Real browser pagination and React DevTools Profiler checks remain pending. No dependencies were added in this task.
+Initial pagination verification used jsdom. Browser pagination was subsequently checked during the responsive task below. React DevTools Profiler remains pending. No dependencies were added in the pagination task.
+
+## Responsive layout verification
+
+The shell uses width 100%, a 76rem maximum width, fluid padding, and min-height 100dvh. EvidenceGrid uses a named inline-size container and CSS Grid. Container widths below 36rem use one column, 36rem and above use two, and 60rem and above use three. Card text can wrap inside minmax(0, 1fr) tracks. Pagination uses a wrapping flex layout. Native buttons retain 44px minimum width/height and a visible focus outline.
+
+Source inspection found no legacy React 7 files or rigid 800px containers. This task changes CSS and verification documents. Split Context and pagination calculations retain their existing implementation.
+
+Agent checks on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
+
+- Before styling, Chrome reported grid display block, container-type normal, and shell min-height 0px. The responsive contract check returned false. This was expected missing functionality.
+- After styling, Chrome reported grid display grid, container-type inline-size, and shell min-height equal to viewport height.
+- npm test passed all 31 tests. npm run build and git diff --check passed. Refactor review retained the small CSS rules without additional abstractions or JavaScript listeners.
+
+Actual Chrome responsive emulation results follow. Widths and heights are CSS pixels. These are browser-emulated devices.
+
+| Viewport | Evidence container width | Grid columns | Horizontal overflow |
+| --- | --- | --- | --- |
+| 320 × 640 | 288 | 1 | None |
+| 375 × 812 | 343 | 1 | None |
+| 768 × 1024 | 722 | 2 | None |
+| 1440 × 900 | 1152 | 3 | None |
+
+- At a fixed 1440px viewport, changing only container width to 320, 700, and 1100px yielded 1, 2, and 3 columns. This confirms container-based behavior.
+- A temporary long unbroken card title wrapped within its card at all four viewport sizes. The original text was restored after each check.
+- At 320px with root text size increased to 200%, no horizontal overflow occurred. All controls remained at least 44 × 44px. This checks text enlargement independently of browser zoom.
+- At normal text size, ThemeToggle measured approximately 130.66 × 44px, Previous 93.66 × 44px, and Next 67.11 × 44px.
+- Desktop and mobile screenshots were inspected for wrapping and spacing. Keyboard checks at 320px confirmed focus-visible on ThemeToggle, Next, and enabled Previous. Enter changed theme and advanced pagination. The final page displayed one card with Next disabled and no overflow.
+- Computed color contrast ratios were 16.96 for body/card text in both themes, 12.03 dark and 14.39 light for enabled button text, and 8.28 dark and 7.23 light for the focus color against the page background. Disabled controls retain reduced opacity.
+
+Remaining browser checks include physical mobile/tablet devices, mobile browser toolbar expansion/collapse affecting dvh, Safari and Firefox, actual browser zoom, forced-colors mode, and React DevTools Profiler. No dependencies were added for responsive styling.
