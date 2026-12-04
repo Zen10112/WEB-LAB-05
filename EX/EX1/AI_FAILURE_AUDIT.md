@@ -148,3 +148,13 @@ Before implementation, 8 tests passed and 5 new endpoint tests failed against th
 After implementation, all 13 backend tests passed and syntax checks passed. The tests assert exact update arguments `{ $inc: { endorsements: 1 } }` with `{ new: true, runValidators: true }`, the updated response, persisted increment, malformed-ID 400, missing-reel 404, and generic database-error 500. The error simulation is a controlled test mock, separate from the real database concurrency test.
 
 The actual successful stress diagnostic was `MongoDB lab05_ex1 stress: baseline=7, requests=50, successes=50, failures=0, final=57, delta=50`. Returned counts covered 8 through 57 once each. Temporary test records were deleted by exact fixture ID. These are agent-run HTTP/MongoDB checks. Student manual verification remains Not Verified. Frontend endorsement integration awaits Sprint 2.
+
+## Sprint 2 integration evidence
+
+No additional verified AI-generated failure was observed. The failure count remains four. The frontend now loads MongoDB-backed GET data and sends PATCH from Endorse. Its per-card pending guard prevents duplicate in-flight local submissions, and the displayed count uses the server response. Failed requests are shown without automatic increment retries.
+
+Integration tests were added after the implementation in this task. No red-test stage is claimed for those tests. Nine frontend tests passed, all 13 backend tests passed, and the build passed.
+
+Chrome at 375 × 812 confirmed a real Endorse click changing the first demo count from 0 to 1 in GET data and rendered text. This intentional demonstration increment remains stored. Rapid scrolling through indices 0, 2, 1, 0, 2 ended at scrollTop 1624 and paused states [true, true, false]. The repeated real-MongoDB stress test recorded 50 requests, 50 successes, 0 failures, baseline 7, final 57, and delta 50 on a temporary fixture.
+
+These are agent-run checks. The stress test represents simultaneous HTTP clients. Multiple physical users clicking simultaneously, measured 60fps, other browser engines, physical devices, and student manual verification remain Not Verified.

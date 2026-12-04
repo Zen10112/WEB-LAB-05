@@ -1,12 +1,39 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AudioMarquee } from './AudioMarquee.jsx';
 
 export function ReelCard({ reel }) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const lifecycleRef = useRef(0);
+  const [endorsements, setEndorsements] = useState(reel.endorsements);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState('');
+  const requestRef = useRef(null);
   const titleId = `reel-title-${reel._id}`;
   const noteId = `reel-note-${reel._id}`;
+
+  useEffect(() => () => requestRef.current?.abort(), []);
+
+  async function endorse() {
+    if (requestRef.current) return;
+    const controller = new AbortController();
+    requestRef.current = controller;
+    setPending(true);
+    setError('');
+    try {
+      const response = await fetch(`/api/v2/reels/${reel._id}/endorse`, {
+        method: 'PATCH', signal: controller.signal,
+      });
+      if (!response.ok) throw new Error('Endorsement failed. Reload to check the saved count.');
+      const updated = await response.json();
+      if (!controller.signal.aborted) setEndorsements(updated.endorsements);
+    } catch (error) {
+      if (!controller.signal.aborted) setError(error.message);
+    } finally {
+      requestRef.current = null;
+      if (!controller.signal.aborted) setPending(false);
+    }
+  }
 
   useEffect(() => {
     const video = videoRef.current;
@@ -72,11 +99,11 @@ export function ReelCard({ reel }) {
           <AudioMarquee text="Demo clip audio · Speed typing with dvorak" />
         </div>
         <div className="reel-endorsement">
-          <button type="button" disabled aria-describedby={noteId}>
-            Endorse
+          <button type="button" disabled={pending} onClick={endorse} aria-describedby={noteId}>
+            {pending ? 'Sending…' : 'Endorse'}
           </button>
-          <p className="endorsement-count">{reel.endorsements} endorsements <span>(sample)</span></p>
-          <p id={noteId} className="endorsement-note">Endorsement API pending</p>
+          <p className="endorsement-count" aria-live="polite">{endorsements} endorsements</p>
+          <p id={noteId} className="endorsement-note">{error || 'Saved in MongoDB · demo record'}</p>
         </div>
       </div>
     </article>
