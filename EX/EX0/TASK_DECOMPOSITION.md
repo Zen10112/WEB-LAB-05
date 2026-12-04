@@ -2,7 +2,7 @@
 
 ## Scope and workflow
 
-Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Pure reducer and split context implementation are complete. UI tasks remain pending.
+Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Exercise 0.1 reducer, split contexts, and theme toggle are complete. Pagination and dashboard tasks remain pending.
 
 For every task, confirm its contract, run a relevant test that fails for the expected missing behavior, implement the smallest change, and refactor with passing checks. Planned checks are acceptance criteria until actual evidence is recorded. Use React built-in state tools and CSS.
 
@@ -27,18 +27,19 @@ Implemented reducer actions are `{ type: 'TOGGLE_THEME' }` and `{ type: 'SET_ACT
 
 ## Component and module contracts
 
-The reducer and provider paths below are implemented, with AppProvider mounted in src/main.jsx. Other feature paths remain planned.
+The reducer, provider, ThemeToggle, and ThemeSync are implemented, with AppProvider mounted in src/main.jsx. Grid, pagination, and dashboard paths remain planned.
 
 | Planned module | Input | Output and responsibilities |
 | --- | --- | --- |
 | `src/state/appReducer.js` | `(state, action)` | Pure next state. Preserve inputs. DOM, storage, timers, and other side effects belong outside the reducer. |
 | `src/context/AppProvider.jsx` | `{ children }` | Export `AppStateContext` and `AppDispatchContext`, both created with `null`. Use `useReducer(appReducer, initialState)` and nest state provider around dispatch provider as shown in the assignment. Pass `state` and `dispatch` directly. |
 | `src/components/ThemeToggle.jsx` | No changing props | Consume dispatch context only, dispatch `TOGGLE_THEME` from a native button with a stable accessible name such as `Toggle theme`. Keep this component outside the pagination state subtree. |
+| `src/components/ThemeSync.jsx` | No props | Consume the state context and synchronize document.documentElement.dataset.theme in useEffect with a theme dependency. Return null. |
 | `src/components/EvidenceDashboard.jsx` | `{ clips }` | Own `page`, connect grid and pagination, and reset page in the event that changes the active dataset when that behavior is introduced. |
 | `src/components/EvidenceGrid.jsx` | `{ clips, page, pageSize = 6 }` | Derive `totalPages = Math.ceil(clips.length / pageSize) || 1`, `startIdx = (page - 1) * pageSize`, and `visibleItems = clips.slice(startIdx, startIdx + pageSize)` during render. Render `EvidenceCard` with `key={clip._id}`. |
 | `src/components/EvidenceCard.jsx` | `{ clip }` | Semantic evidence item showing supplied fixture content. Define media fields only when required by its task. |
 | `src/components/Pagination.jsx` | `{ page, totalPages, onPageChange }` | Native buttons request valid page numbers. Disable previous at `1` and next at `totalPages`. Show current page status. |
-| `src/App.jsx` | No props | Compose provider, theme-aware shell, ThemeToggle, and dashboard. Synchronize `document.documentElement.dataset.theme` outside the reducer if the theme task uses that DOM target. |
+| `src/App.jsx` | No props | Currently compose ThemeSync and memoized ThemeToggle. AppProvider is mounted in main.jsx. Add the future EvidenceDashboard as a sibling owning local page state. |
 | `src/styles.css` | Theme and container size | Style the future shell with `100dvh`, CSS container queries, and touch targets at least 44 × 44 CSS pixels. |
 
 For valid inputs, grid slicing follows the supplied JSX contract exactly. Dashboard owns the valid page range `1..totalPages`. Empty clips produce one empty page with disabled navigation. Pagination checks must cover the final partial page and page size boundaries. Dataset changes must preserve a valid page in the same event or derive one during render, without an effect that stores sliced data.
@@ -110,7 +111,8 @@ Each task ends with its actual verification result, any observed audit entry, an
 Current task status follows the completed work.
 
 - Task 1 implementation and reducer tests are complete. All 8 Node tests pass.
-- Task 2 implementation and production build are complete. Provider consumer interaction tests remain pending under Task 7.
-- Tasks 3–6 await assignment.
-- Task 7 has reducer coverage through Node's built-in test runner. UI and Profiler checks remain pending.
+- Task 2 implementation, production build, and provider consumer tests are complete.
+- Task 3 is complete. Theme and keyboard DOM tests pass. Real Chrome verified keyboard focus, focus outline, and dark/light switching.
+- Tasks 4–6 await assignment.
+- Task 7 has 8 Node reducer tests and 5 Vitest DOM tests. Parent-local page changes do not rerender ThemeToggle in the test harness. Production pagination and React DevTools Profiler checks remain pending.
 - Task 8 is maintained continuously. Current actual AI failure count is 0.

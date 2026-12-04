@@ -2,9 +2,9 @@
 
 ## Current record
 
-Actual AI failures observed during EX0 scaffold initialization, planning, and Exercise 0.1 state management so far — 0.
+Actual AI failures observed during EX0 scaffold initialization, planning, state management, and ThemeToggle development so far — 0.
 
-The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Feature tests and manual feature verification are pending.
+The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Pagination and dashboard verification remain pending.
 
 The npm registry required network permission in this environment. Environment access restrictions are setup constraints and are excluded from the AI failure count.
 
@@ -14,9 +14,19 @@ The agent ran `npm test` before implementing the reducer. It exited with code 1 
 
 After implementation, `npm test` passed 8 tests with 0 failures, and `npm run build` passed. Frozen state/action tests cover reducer immutability. Source review confirms that the reducer contains only state calculations and that AppProvider nests state and dispatch providers as required. These are agent-run checks.
 
-Legacy React 3/6 source was unavailable in EX0. The slide's historical bugs were not reproduced or counted as AI failures. Provider consumer interactions and Profiler verification remain pending.
+Legacy React 3/6 source was unavailable in EX0. The slide's historical bugs were not reproduced or counted as AI failures. Provider interactions were subsequently tested in the theme task. Profiler verification remains pending.
 
 No observed AI failure requires a Hallucination Tracking, Engineering Analysis, or Verified Manual Fix entry for this task. The entry format below applies when a real failure occurs.
+
+## ThemeToggle verification evidence
+
+Before implementation, the agent ran npm test. The 8 reducer tests passed and the DOM suite failed to resolve the missing ThemeToggle.jsx import. This is intentional TDD evidence and is excluded from AI failures.
+
+After implementation, npm test passed all 13 tests and npm run build passed. DOM tests exercised correct theme synchronization, keyboard controls, active tab changes, render isolation under test-only parent page changes, and reducer purity checks for DOM, storage, and fetch. Real Chrome confirmed focus-visible with a 3px outline in both themes and Enter/Space theme switching. React DevTools Profiler has not been used.
+
+The first local preview ran inside the sandbox and was unreachable from the browser. Restarting the same Vite command with network permission made it accessible. This was an environment constraint. No application code correction was needed.
+
+No actual AI defect was observed in this task. Hallucination Tracking, Engineering Analysis, and Verified Manual Fix entries remain available for actual future failures.
 
 ## Recording rules
 

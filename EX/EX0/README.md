@@ -4,7 +4,7 @@ One independent React + Vite project for Exercise 0.1 (Pure useReducer & Split C
 
 ## Current status
 
-Exercise 0.1 state management is implemented. AppProvider wraps the app with separate state and dispatch contexts. The page still displays the scaffold content. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
+Exercise 0.1 is implemented with pure reducer, split contexts, an accessible ThemeToggle, and DOM theme synchronization. The page contains the EX0 heading and theme button. Pagination and the dashboard shell await their tasks. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
 
 The EX0 folder was empty before initialization. No legacy React 3, 6, 7, or 8 source was supplied here. The assignment's legacy bugs are acceptance criteria for later tasks. Any later supplied source must be inspected before changes.
 
@@ -34,8 +34,12 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 - `src/context/AppProvider.jsx` supplies state through AppStateContext and the stable reducer dispatch through AppDispatchContext, both initialized with null defaults.
 - `src/state/appReducer.js` exports initialState and the pure appReducer.
 - `src/state/appReducer.test.js` tests the reducer using Node's built-in test runner.
-- `src/App.jsx` contains the static scaffold page.
-- `src/styles.css` contains minimal base styles.
+- `src/components/ThemeToggle.jsx` is a memoized, dispatch-only native button.
+- `src/components/ThemeSync.jsx` reads the theme and synchronizes the HTML dataset in an effect.
+- `src/App.jsx` composes ThemeSync and ThemeToggle.
+- `src/styles.css` defines dark/light colors and a visible keyboard focus outline.
+- `tests/theme.test.jsx` tests DOM synchronization, keyboard interactions, provider updates, render isolation, and reducer side effects.
+- `vitest.config.js` configures React tests in jsdom. Testing Library drives DOM and keyboard interactions.
 - `vite.config.js` enables JSX through the React plugin.
 - `TASK_DECOMPOSITION.md` defines the state, component contracts, task sequence, and verification plan.
 - `AI_FAILURE_AUDIT.md` tracks actual AI failures and verification evidence.
@@ -44,7 +48,7 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 
 For each assigned feature, follow Contract → Fail Test → Implement → Refactor. Capture a meaningful failing test before implementation and verify again after changes. JSX is the required component format.
 
-Reducer tests run through `npm test`. UI feature tests and React DevTools Profiler checks remain pending until their tasks are assigned. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
+`npm test` runs both Node reducer tests and Vitest DOM tests. React DevTools Profiler checks remain pending. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
 
 ## Scaffold verification
 
@@ -80,4 +84,20 @@ Verified by the agent on December 4, 2026.
 - `npm run build` passed, including AppProvider through the normal JSX entry point.
 - Source inspection found only scaffold code before this task. Legacy React 3/6 code was unavailable, so historical `class`, inverted `dataset.theme`, and reducer side-effect bugs could not be reproduced. State management was implemented directly from the contract.
 
-Provider consumer interaction tests, theme UI, DOM theme synchronization, pagination, layout, and Profiler verification remain pending. No dependencies were added for this task.
+At the end of the state management task, provider interaction tests, theme UI, and DOM synchronization were pending. No dependencies were added in that task. The theme task results follow below.
+
+## Theme Toggle verification
+
+ThemeToggle consumes only AppDispatchContext and dispatches TOGGLE_THEME. Its stable visible name is `Toggle theme`. The native button provides keyboard behavior. React.memo prevents parent-driven renders with unchanged props. ThemeSync separately consumes AppStateContext and assigns the current theme directly to document.documentElement.dataset.theme in useEffect. The effect depends only on theme. The reducer remains pure.
+
+Future EvidenceDashboard will own its page state and be a sibling of ThemeToggle. No page state was added to the global context. The test-only PageHarness verifies a stronger case where local page state belongs to a parent of the memoized button. Production pagination remains pending.
+
+Agent verification on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
+
+- Before implementation, `npm test` passed the 8 existing reducer tests and failed the DOM suite because ThemeToggle.jsx was missing.
+- After implementation, `npm test` passed 8 reducer tests and 5 DOM tests. The latter cover initial synchronization, dark → light → dark, Tab/Enter/Space, active tab and theme preservation, parent page render isolation, and direct reducer calls leaving DOM, storage, and fetch untouched.
+- The render spy recorded no additional ThemeToggle renders after two parent page changes in the test-only harness.
+- `npm run build` passed. Refactor review retained the separate synchronization component and memoized dispatch-only button.
+- Real Chrome checks confirmed Tab focus with `:focus-visible`, a 3px solid outline with 3px offset in both themes, and a 44px button height. Enter switched dark to light and changed the body background from rgb(17, 24, 39) to rgb(248, 250, 252). Space switched back to dark while preserving button focus.
+
+React DevTools Profiler has not been used. Render isolation evidence comes from the automated test harness. The future production pagination interaction still requires its own checks. Test-only dev dependencies added for this task are Vitest, jsdom, Testing Library React, and Testing Library user-event.
