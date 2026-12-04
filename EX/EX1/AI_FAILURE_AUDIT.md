@@ -137,4 +137,14 @@ Before implementing the model and connection module, the backend tests intention
 
 The initial collection count was 0. Seed upserts inserted three explicitly illustrative records. Repeated runs preserved existing records and numeric counts. The seed CLI and syntax checks passed. The actual server startup read backend/.env, listened on port 3001, and returned status 200 with three reels through GET /api/v2/reels. The server was stopped after verification.
 
-No legacy Mongoose callbacks or obsolete connection flags existed in the scaffold. Atomic endorsement, concurrency, frontend API integration, and student manual verification remain Not Verified. Current verified AI failure count is four, with all four corrected by the agent.
+No legacy Mongoose callbacks or obsolete connection flags existed in the scaffold. At the basic backend checkpoint, atomic endorsement, concurrency, frontend API integration, and student manual verification were Not Verified. The subsequent atomic-route results follow below. Current verified AI failure count is four, with all four corrected by the agent.
+
+## Atomic endorsement verification evidence
+
+No additional verified AI-generated failure was identified during the atomic endpoint task. The actual failure count remains four.
+
+Before implementation, 8 tests passed and 5 new endpoint tests failed against the missing route. The red-stage stress run recorded baseline 7, 50 requests, 0 successes, 50 failures, and final count 7. These expected TDD failures are excluded from AI failure counts.
+
+After implementation, all 13 backend tests passed and syntax checks passed. The tests assert exact update arguments `{ $inc: { endorsements: 1 } }` with `{ new: true, runValidators: true }`, the updated response, persisted increment, malformed-ID 400, missing-reel 404, and generic database-error 500. The error simulation is a controlled test mock, separate from the real database concurrency test.
+
+The actual successful stress diagnostic was `MongoDB lab05_ex1 stress: baseline=7, requests=50, successes=50, failures=0, final=57, delta=50`. Returned counts covered 8 through 57 once each. Temporary test records were deleted by exact fixture ID. These are agent-run HTTP/MongoDB checks. Student manual verification remains Not Verified. Frontend endorsement integration awaits Sprint 2.

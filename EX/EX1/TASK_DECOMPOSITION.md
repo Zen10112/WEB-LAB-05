@@ -4,7 +4,7 @@
 
 Exercise 1.1 builds a viewport-height vertical reels frontend. Exercise 1.2 builds an Express 5/Mongoose 8 backend with atomic endorsements. Sprint 2 connects the ReelCard UI to PATCH /api/v2/reels/:id/endorse and verifies media lifecycle and concurrent increments.
 
-Exercise 1.1 and the basic backend model, listing API, and seed are implemented. Atomic endorsement and Sprint 2 integration tasks remain pending. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
+Exercises 1.1 and 1.2 are implemented, including the atomic endorsement route. Sprint 2 frontend/backend wiring and its remaining verification await assignment. Each task follows Contract → Fail Test → Implement → Refactor. Confirm its detailed contract, observe a meaningful failing check, implement the smallest change, then review/refactor and rerun relevant checks. Record actual results with their verification limits.
 
 ## Boundaries and technical contracts
 
@@ -111,4 +111,6 @@ Tasks 1–3 are complete with vertical snap layout, IntersectionObserver at 0.75
 
 All 7 frontend tests and build pass. Real Chrome checks confirmed muted autoplay, offscreen pause, and rapid-scroll behavior. Text enlargement exposed a layout defect in the previous task, which is recorded in the audit. Backend features, full Sprint 2 verification, measured 60fps performance, and student manual verification remain pending. Backend source is unchanged by the Exercise 1.1 completion task.
 
-Tasks 4–5 are now complete for the basic backend. Eight backend tests, syntax checks, seed CLI, and a real startup/GET check passed against local lab05_ex1. The collection originally had 0 records and now contains three demonstration records. The seed preserves existing data on repeated execution. Atomic endorsement, Task 7 frontend wiring, stress verification, measured 60fps, and student manual checks remain pending. EX1-AI-004 records a corrected test-harness cleanup error.
+Tasks 4–5 are complete for the basic backend. Their checkpoint passed eight backend tests, syntax checks, seed CLI, and a real startup/GET check against local lab05_ex1. The collection originally had 0 records and now contains three demonstration records. The seed preserves existing data on repeated execution. EX1-AI-004 records a corrected test-harness cleanup error.
+
+Task 6 is complete. PATCH /api/v2/reels/:id/endorse matches the slide's findByIdAndUpdate/$inc/new/runValidators contract, with 400/404/500 error checks. All 13 backend tests and syntax checks pass. The backend concurrency portion of Task 8 is verified with 50 concurrent real HTTP requests, 50 successes, 0 failures, and a MongoDB count change from 7 to 57. Temporary fixtures were removed after testing. Task 7 frontend wiring, full Sprint 2 verification, measured 60fps, and student manual checks remain pending.

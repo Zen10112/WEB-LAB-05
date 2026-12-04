@@ -4,7 +4,7 @@ This independent project will combine Exercise 1.1 vertical reels, Exercise 1.2 
 
 ## Current scope
 
-Exercise 1.1 displays three vertical demo reels with visibility-based muted playback, native video controls, a CSS audio-text marquee, and accessible animation controls. The basic backend now provides a Reel model, GET listing API, and idempotent demo seed on local MongoDB. Endorse buttons retain sample counts while atomic endorsements and frontend/backend integration await their tasks.
+Exercise 1.1 displays three vertical demo reels with visibility-based muted playback, native video controls, a CSS audio-text marquee, and accessible animation controls. Exercise 1.2 provides a Reel model, GET listing, atomic PATCH endorsements, and idempotent demo seed on local MongoDB. Frontend/backend wiring awaits Sprint 2. The current frontend retains its disabled Endorse buttons and sample counts.
 
 The current layout runs with npm run dev:frontend alone. The footage is bundled locally, so the layout needs no backend connection.
 
@@ -174,7 +174,7 @@ The seed uses three fixed ObjectIds and $setOnInsert upserts. Running it again p
 
 GET http://127.0.0.1:3001/api/v2/reels returns a JSON array sorted by _id. An empty collection returns an empty array. Each record includes _id, title, videoUrl, posterUrl, description, label, endorsements, and Mongoose version metadata. Endorsements is numeric.
 
-The three seed IDs end in 101, 102, and 103. Their counts initially equal 0. Unexpected route errors return status 500 with `{ "error": "Internal server error" }`. Unknown routes return status 404 with `{ "error": "Route not found" }`. The future PATCH endorsement route currently receives that 404 response.
+The three seed IDs end in 101, 102, and 103. Their counts initially equal 0. Unexpected route errors return status 500 with `{ "error": "Internal server error" }`. Unknown routes return status 404 with `{ "error": "Route not found" }`.
 
 ### Backend verification
 
@@ -187,4 +187,34 @@ Agent-run checks on December 4, 2026 followed Contract → Fail Test → Impleme
 - The normal npm start --workspace backend entry point loaded .env and listened at http://127.0.0.1:3001. A real HTTP GET returned status 200 and three reels, each with endorsements 0. The owned server was stopped after the check.
 - No new dependencies were needed. The model and API use the installed Express 5 and Mongoose 8.
 
-Atomic increments, concurrent endorsements, legacy-record conversion, and frontend API wiring remain pending. Student manual verification remains Not Verified.
+The basic backend checkpoint above preceded the atomic route. Its subsequent verification follows below. No legacy-record conversion was needed. Frontend API wiring and student manual verification remain pending.
+
+## Atomic endorsements — Exercise 1.2
+
+PATCH /api/v2/reels/:id/endorse accepts a reel ID in the path and increments endorsements by exactly 1. A successful request returns status 200 and the updated reel. The request needs no body.
+
+The production update follows the slide contract.
+
+```js
+const updated = await Reel.findByIdAndUpdate(
+  req.params.id,
+  { $inc: { endorsements: 1 } },
+  { new: true, runValidators: true },
+);
+```
+
+Invalid ObjectId strings return 400 with `{ "error": "Invalid reel ID" }`. A valid ID without a reel returns 404 with the slide's `{ "error": "Reel not found" }`. Database errors are passed to the existing error middleware and return a generic JSON 500 response. The single database update performs the increment atomically and does not upsert missing reels. The options preserve the supplied code contract. Mongoose's update validators do not validate $inc itself, as recorded in TASK_DECOMPOSITION.md.
+
+### Concurrency verification
+
+Run `npm run test:backend` from EX1 with local MongoDB available. Integration tests create separate temporary reel documents in lab05_ex1 and delete those specific fixtures after their requests settle. Seed records retain their original counts.
+
+Agent-run results on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
+
+- Before implementation, 8 existing tests passed and 5 new endpoint tests failed because the route returned 404. The stress fixture stayed at 7 with 0 successful requests. This was the expected TDD stage.
+- After implementation, all 13 backend tests passed. Tests check the exact findByIdAndUpdate arguments/options, one persisted increment and returned document, malformed IDs, missing reels without insertion, and database-error handling.
+- The stress test dispatched 50 concurrent HTTP PATCH requests using Promise.allSettled against Express and real local MongoDB. All 50 returned 200, with 0 failures. The persisted count changed from 7 to 57, giving a delta of 50. Response counts covered every value from 8 through 57 exactly once. This run observed no lost updates.
+- Actual test diagnostic output was `MongoDB lab05_ex1 stress: baseline=7, requests=50, successes=50, failures=0, final=57, delta=50`.
+- npm run check:backend passed. Refactor review retained the small route, matching the slide's try/catch/next structure and reusing existing error handling.
+
+The concurrent update used real MongoDB. The explicit database-error path used a controlled mock. Student manual verification remains Not Verified. Frontend button integration belongs to Sprint 2.
