@@ -2,7 +2,7 @@
 
 ## Scope and workflow
 
-Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Exercise 0.1 reducer, split contexts, and theme toggle are complete. Pagination and dashboard tasks remain pending.
+Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Exercise 0.1 and derived pagination are complete. Container queries and the Sprint 1 dashboard shell remain pending.
 
 For every task, confirm its contract, run a relevant test that fails for the expected missing behavior, implement the smallest change, and refactor with passing checks. Planned checks are acceptance criteria until actual evidence is recorded. Use React built-in state tools and CSS.
 
@@ -27,7 +27,7 @@ Implemented reducer actions are `{ type: 'TOGGLE_THEME' }` and `{ type: 'SET_ACT
 
 ## Component and module contracts
 
-The reducer, provider, ThemeToggle, and ThemeSync are implemented, with AppProvider mounted in src/main.jsx. Grid, pagination, and dashboard paths remain planned.
+The reducer, provider, theme components, grid, cards, and pagination are implemented. EvidenceDashboard currently provides the local page owner and sample list. Its full Sprint 1 shell is planned separately.
 
 | Planned module | Input | Output and responsibilities |
 | --- | --- | --- |
@@ -35,14 +35,14 @@ The reducer, provider, ThemeToggle, and ThemeSync are implemented, with AppProvi
 | `src/context/AppProvider.jsx` | `{ children }` | Export `AppStateContext` and `AppDispatchContext`, both created with `null`. Use `useReducer(appReducer, initialState)` and nest state provider around dispatch provider as shown in the assignment. Pass `state` and `dispatch` directly. |
 | `src/components/ThemeToggle.jsx` | No changing props | Consume dispatch context only, dispatch `TOGGLE_THEME` from a native button with a stable accessible name such as `Toggle theme`. Keep this component outside the pagination state subtree. |
 | `src/components/ThemeSync.jsx` | No props | Consume the state context and synchronize document.documentElement.dataset.theme in useEffect with a theme dependency. Return null. |
-| `src/components/EvidenceDashboard.jsx` | `{ clips }` | Own `page`, connect grid and pagination, and reset page in the event that changes the active dataset when that behavior is introduced. |
+| `src/components/EvidenceDashboard.jsx` | `{ clips, pageSize = 6 }` | Own only page state. Derive totalPages and clamp currentPage during render. A guarded update to its own page corrects out-of-range state before commit when clips or pageSize change. |
 | `src/components/EvidenceGrid.jsx` | `{ clips, page, pageSize = 6 }` | Derive `totalPages = Math.ceil(clips.length / pageSize) || 1`, `startIdx = (page - 1) * pageSize`, and `visibleItems = clips.slice(startIdx, startIdx + pageSize)` during render. Render `EvidenceCard` with `key={clip._id}`. |
 | `src/components/EvidenceCard.jsx` | `{ clip }` | Semantic evidence item showing supplied fixture content. Define media fields only when required by its task. |
-| `src/components/Pagination.jsx` | `{ page, totalPages, onPageChange }` | Native buttons request valid page numbers. Disable previous at `1` and next at `totalPages`. Show current page status. |
-| `src/App.jsx` | No props | Currently compose ThemeSync and memoized ThemeToggle. AppProvider is mounted in main.jsx. Add the future EvidenceDashboard as a sibling owning local page state. |
+| `src/components/Pagination.jsx` | `{ page, totalPages, onPageChange }` | Native buttons request valid page numbers. Clamp page to the range 1..totalPages, where totalPages is a positive integer. Disable previous at 1 and next at totalPages. Show current page status. |
+| `src/App.jsx` | No props | Compose ThemeSync, memoized ThemeToggle, and EvidenceDashboard as siblings. Supply 13 fictional fixtures with explicit demonstration labels. AppProvider is mounted in main.jsx. |
 | `src/styles.css` | Theme and container size | Style the future shell with `100dvh`, CSS container queries, and touch targets at least 44 × 44 CSS pixels. |
 
-For valid inputs, grid slicing follows the supplied JSX contract exactly. Dashboard owns the valid page range `1..totalPages`. Empty clips produce one empty page with disabled navigation. Pagination checks must cover the final partial page and page size boundaries. Dataset changes must preserve a valid page in the same event or derive one during render, without an effect that stores sliced data.
+For valid inputs, grid slicing follows the supplied JSX contract exactly. Grid normalizes its local page parameter before slicing for out-of-range callers. Page inputs are integers and pageSize is a positive integer. Dashboard owns the valid page range `1..totalPages`. Empty clips produce one empty page with disabled navigation. Dataset changes derive a valid page during render and correct the stored page with a guarded self-update. No effect stores sliced data.
 
 ## Tasks
 
@@ -113,6 +113,7 @@ Current task status follows the completed work.
 - Task 1 implementation and reducer tests are complete. All 8 Node tests pass.
 - Task 2 implementation, production build, and provider consumer tests are complete.
 - Task 3 is complete. Theme and keyboard DOM tests pass. Real Chrome verified keyboard focus, focus outline, and dark/light switching.
-- Tasks 4–6 await assignment.
-- Task 7 has 8 Node reducer tests and 5 Vitest DOM tests. Parent-local page changes do not rerender ThemeToggle in the test harness. Production pagination and React DevTools Profiler checks remain pending.
+- Task 4 is complete with 18 pagination test cases and a working sample list under App.
+- Tasks 5–6 await assignment. The pagination owner is implemented. Full Sprint 1 shell integration remains pending.
+- Task 7 has 8 Node reducer tests and 23 Vitest DOM tests. App page changes preserve theme and do not rerender ThemeToggle in the automated test. Browser pagination and React DevTools Profiler checks remain pending.
 - Task 8 is maintained continuously. Current actual AI failure count is 0.

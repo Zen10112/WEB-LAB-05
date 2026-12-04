@@ -2,9 +2,9 @@
 
 ## Current record
 
-Actual AI failures observed during EX0 scaffold initialization, planning, state management, and ThemeToggle development so far — 0.
+Actual AI failures observed during EX0 scaffold initialization, planning, state management, ThemeToggle, and pagination development so far — 0.
 
-The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Pagination and dashboard verification remain pending.
+The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Full dashboard verification remains pending.
 
 The npm registry required network permission in this environment. Environment access restrictions are setup constraints and are excluded from the AI failure count.
 
@@ -27,6 +27,14 @@ After implementation, npm test passed all 13 tests and npm run build passed. DOM
 The first local preview ran inside the sandbox and was unreachable from the browser. Restarting the same Vite command with network permission made it accessible. This was an environment constraint. No application code correction was needed.
 
 No actual AI defect was observed in this task. Hallucination Tracking, Engineering Analysis, and Verified Manual Fix entries remain available for actual future failures.
+
+## Pagination verification evidence
+
+Before implementation, the agent ran npm test. The existing 13 tests passed. The pagination suite failed because EvidenceDashboard.jsx did not exist. This expected TDD failure is excluded from AI failures.
+
+After implementation, npm test passed 31 tests with 0 failures, including 18 pagination cases. npm run build also passed. Tests cover slices, total pages, first/last/empty states, out-of-range page inputs, dataset and pageSize changes, stable keys, and App theme/render isolation. Source review confirmed that pagination has no useEffect and only page is stored in state. Verification was agent-run with Node and jsdom. Browser pagination and React DevTools Profiler checks remain pending.
+
+Legacy React 8 source was unavailable. Historical slide bugs were neither reproduced nor counted. No actual AI failure was observed during this task, so no fabricated fix entry is included.
 
 ## Recording rules
 

@@ -4,7 +4,7 @@ One independent React + Vite project for Exercise 0.1 (Pure useReducer & Split C
 
 ## Current status
 
-Exercise 0.1 is implemented with pure reducer, split contexts, an accessible ThemeToggle, and DOM theme synchronization. The page contains the EX0 heading and theme button. Pagination and the dashboard shell await their tasks. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
+Exercise 0.1 and Exercise 0.2 pagination are implemented. The page combines the theme button with a sample evidence list and pagination. Container queries and the Sprint 1 dashboard shell await their tasks. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
 
 The EX0 folder was empty before initialization. No legacy React 3, 6, 7, or 8 source was supplied here. The assignment's legacy bugs are acceptance criteria for later tasks. Any later supplied source must be inspected before changes.
 
@@ -36,9 +36,15 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 - `src/state/appReducer.test.js` tests the reducer using Node's built-in test runner.
 - `src/components/ThemeToggle.jsx` is a memoized, dispatch-only native button.
 - `src/components/ThemeSync.jsx` reads the theme and synchronizes the HTML dataset in an effect.
-- `src/App.jsx` composes ThemeSync and ThemeToggle.
+- `src/components/EvidenceDashboard.jsx` owns local page state and connects the grid and controls.
+- `src/components/EvidenceGrid.jsx` calculates page count, slice offset, and visible items during render.
+- `src/components/EvidenceCard.jsx` renders a sample item with a demonstration label.
+- `src/components/Pagination.jsx` provides Previous, Next, and current/total page status.
+- `src/data/sampleEvidence.js` supplies 13 fictional fixtures with stable IDs.
+- `src/App.jsx` composes ThemeSync, ThemeToggle, and the pagination example.
 - `src/styles.css` defines dark/light colors and a visible keyboard focus outline.
 - `tests/theme.test.jsx` tests DOM synchronization, keyboard interactions, provider updates, render isolation, and reducer side effects.
+- `tests/pagination.test.jsx` covers slices, counts, boundaries, changing data, stable keys, and theme isolation.
 - `vitest.config.js` configures React tests in jsdom. Testing Library drives DOM and keyboard interactions.
 - `vite.config.js` enables JSX through the React plugin.
 - `TASK_DECOMPOSITION.md` defines the state, component contracts, task sequence, and verification plan.
@@ -90,7 +96,7 @@ At the end of the state management task, provider interaction tests, theme UI, a
 
 ThemeToggle consumes only AppDispatchContext and dispatches TOGGLE_THEME. Its stable visible name is `Toggle theme`. The native button provides keyboard behavior. React.memo prevents parent-driven renders with unchanged props. ThemeSync separately consumes AppStateContext and assigns the current theme directly to document.documentElement.dataset.theme in useEffect. The effect depends only on theme. The reducer remains pure.
 
-Future EvidenceDashboard will own its page state and be a sibling of ThemeToggle. No page state was added to the global context. The test-only PageHarness verifies a stronger case where local page state belongs to a parent of the memoized button. Production pagination remains pending.
+EvidenceDashboard owns its page state and is a sibling of ThemeToggle. Global context contains only theme and activeTab. The test-only PageHarness additionally verifies local page state in a parent of the memoized button.
 
 Agent verification on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
 
@@ -100,4 +106,32 @@ Agent verification on December 4, 2026 followed Contract → Fail Test → Imple
 - `npm run build` passed. Refactor review retained the separate synchronization component and memoized dispatch-only button.
 - Real Chrome checks confirmed Tab focus with `:focus-visible`, a 3px solid outline with 3px offset in both themes, and a 44px button height. Enter switched dark to light and changed the body background from rgb(17, 24, 39) to rgb(248, 250, 252). Space switched back to dark while preserving button focus.
 
-React DevTools Profiler has not been used. Render isolation evidence comes from the automated test harness. The future production pagination interaction still requires its own checks. Test-only dev dependencies added for this task are Vitest, jsdom, Testing Library React, and Testing Library user-event.
+React DevTools Profiler has not been used. Render isolation evidence comes from automated tests. Test-only dev dependencies added for the theme task are Vitest, jsdom, Testing Library React, and Testing Library user-event.
+
+## Exercise 0.2 pagination
+
+EvidenceGrid accepts clips, page, and pageSize (default 6). Its calculations follow the supplied contract.
+
+```js
+const totalPages = Math.ceil(clips.length / pageSize) || 1;
+page = Math.min(Math.max(page, 1), totalPages);
+const startIdx = (page - 1) * pageSize;
+const visibleItems = clips.slice(startIdx, startIdx + pageSize);
+```
+
+The local page parameter is clamped before slicing to support out-of-range callers. Clips must be an array of items with unique stable string _id and title. Page inputs are integers and pageSize must be a positive integer. EvidenceCard uses the clip's _id as its React key.
+
+EvidenceDashboard stores only page, initially 1. It derives totalPages and currentPage during render. When data shrinks or pageSize grows, a guarded update corrects its own page before the UI commits. This keeps page valid if data later grows again. Grid calculations stay in render and no pagination effect or secondary derived state is used. Empty data has one empty page with disabled controls. Fixture data is imported directly and needs no clips state. A later mutable data source must initialize array state with useState([]).
+
+The 13 sample records cover three pages at the default size. The page labels them as fictional demonstration data and each card says it is an illustrative sample. Their content consists of generic numbered items.
+
+Agent verification on December 4, 2026 followed Contract → Fail Test → Implement → Refactor review.
+
+- Before implementation, npm test passed the 13 existing tests and failed to resolve the missing EvidenceDashboard.jsx import in the new pagination suite.
+- After implementation, npm test passed 31 tests in total, comprising 8 reducer tests, 5 theme tests, and 18 pagination cases.
+- Cases cover default and custom sizes, exact and partial pages, empty arrays, immutable input, navigation boundaries, invalid page ranges, dataset shrink/empty/growth, pageSize changes, and stable card identity after reordering.
+- The real App composition test confirms that a page change preserves the theme and causes no additional ThemeToggle renders. A theme change preserves the current page.
+- npm run build passed. Source review found useEffect only in ThemeSync, with page as the only pagination state. Refactor review retained the direct calculations and small component boundaries.
+- Legacy React 8 source was unavailable, so historical initialization, derived state, and key bugs could not be reproduced. Implementation follows the Code Contract directly.
+
+Pagination verification used jsdom. Real browser pagination and React DevTools Profiler checks remain pending. No dependencies were added in this task.
