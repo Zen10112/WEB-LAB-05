@@ -2,7 +2,7 @@
 
 ## Scope and workflow
 
-Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. All feature tasks below are pending.
+Integrate Exercise 0.1, Exercise 0.2, and Sprint 1 in this single JSX React project. Execute only the task currently assigned by the user. Pure reducer and split context implementation are complete. UI tasks remain pending.
 
 For every task, confirm its contract, run a relevant test that fails for the expected missing behavior, implement the smallest change, and refactor with passing checks. Planned checks are acceptance criteria until actual evidence is recorded. Use React built-in state tools and CSS.
 
@@ -23,11 +23,11 @@ The proposed initial shared state follows the assignment.
 | `pageSize` | Grid and pagination prop | Positive integer, default `6` |
 | `totalPages`, `visibleItems` | Derived during render | Compute from `clips`, `page`, and `pageSize`. |
 
-Proposed reducer actions are `{ type: 'TOGGLE_THEME' }` and `{ type: 'SET_ACTIVE_TAB', activeTab }`. Toggle dark to light and light to dark. Return a new state for changes, preserve unrelated fields, and return the existing state for unknown actions or invalid tab payloads. These action names and the minimal clip shape are planning choices, to be validated in the corresponding task.
+Implemented reducer actions are `{ type: 'TOGGLE_THEME' }` and `{ type: 'SET_ACTIVE_TAB', activeTab }`. Toggle dark to light and light to dark. Return a new state for changes, preserve unrelated fields, and return the existing state for unknown actions or invalid tab payloads. Invalid tab payloads are missing, non-string, or blank values. The minimal clip shape remains a planning choice for the corresponding task.
 
 ## Component and module contracts
 
-The following paths are planned feature files. The current scaffold contains only the root app, entry point, and base CSS.
+The reducer and provider paths below are implemented, with AppProvider mounted in src/main.jsx. Other feature paths remain planned.
 
 | Planned module | Input | Output and responsibilities |
 | --- | --- | --- |
@@ -107,4 +107,10 @@ For valid inputs, grid slicing follows the supplied JSX contract exactly. Dashbo
 
 Each task ends with its actual verification result, any observed audit entry, and one proposed atomic Conventional Commit. Sprint 1 requires at least two atomic commits in the eventual user-created history. Commit creation remains with the user.
 
-Current task status is scaffold and planning initialized. Tasks 1–8 await assignment.
+Current task status follows the completed work.
+
+- Task 1 implementation and reducer tests are complete. All 8 Node tests pass.
+- Task 2 implementation and production build are complete. Provider consumer interaction tests remain pending under Task 7.
+- Tasks 3–6 await assignment.
+- Task 7 has reducer coverage through Node's built-in test runner. UI and Profiler checks remain pending.
+- Task 8 is maintained continuously. Current actual AI failure count is 0.

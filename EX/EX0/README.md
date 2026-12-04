@@ -4,7 +4,7 @@ One independent React + Vite project for Exercise 0.1 (Pure useReducer & Split C
 
 ## Current status
 
-Only the project scaffold and planning documents are initialized. The app renders a static scaffold page. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
+Exercise 0.1 state management is implemented. AppProvider wraps the app with separate state and dispatch contexts. The page still displays the scaffold content. Feature contracts and future acceptance checks are defined in TASK_DECOMPOSITION.md.
 
 The EX0 folder was empty before initialization. No legacy React 3, 6, 7, or 8 source was supplied here. The assignment's legacy bugs are acceptance criteria for later tasks. Any later supplied source must be inspected before changes.
 
@@ -31,6 +31,9 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 ## Files
 
 - `src/main.jsx` mounts the app with React StrictMode.
+- `src/context/AppProvider.jsx` supplies state through AppStateContext and the stable reducer dispatch through AppDispatchContext, both initialized with null defaults.
+- `src/state/appReducer.js` exports initialState and the pure appReducer.
+- `src/state/appReducer.test.js` tests the reducer using Node's built-in test runner.
 - `src/App.jsx` contains the static scaffold page.
 - `src/styles.css` contains minimal base styles.
 - `vite.config.js` enables JSX through the React plugin.
@@ -41,7 +44,7 @@ The terminal prints the local server URL. All dependencies and scripts belong to
 
 For each assigned feature, follow Contract → Fail Test → Implement → Refactor. Capture a meaningful failing test before implementation and verify again after changes. JSX is the required component format.
 
-Feature tests and React DevTools Profiler checks remain pending until their tasks are assigned. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
+Reducer tests run through `npm test`. UI feature tests and React DevTools Profiler checks remain pending until their tasks are assigned. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
 
 ## Scaffold verification
 
@@ -55,3 +58,26 @@ Verified by the agent on December 4, 2026.
 - Git status showed the EX0 scaffold files and the pre-existing untracked root rules file. EX1, EX2, and EX3 had no reported changes.
 
 Browser rendering, feature tests, and React DevTools Profiler verification are pending. Generated `dist/` and installed `node_modules/` are ignored by Git.
+
+## Exercise 0.1 state management
+
+The initial state is `{ theme: 'dark', activeTab: 'reels' }`. Consumers use `useContext(AppStateContext)` for state and `useContext(AppDispatchContext)` for dispatch under AppProvider.
+
+Supported actions follow the previously planned contract.
+
+```js
+dispatch({ type: 'TOGGLE_THEME' });
+dispatch({ type: 'SET_ACTIVE_TAB', activeTab: 'evidence' });
+```
+
+The reducer toggles dark/light, preserves unrelated fields, and returns the existing state for unknown actions or missing, non-string, or blank tab payloads. Tab IDs are nonempty strings. Available navigation tabs will be defined in the later UI task. Reducer code has no DOM, API, storage, or other side effects.
+
+Verified by the agent on December 4, 2026.
+
+- Contract → Fail Test — `npm test` initially exited with code 1 and `ERR_MODULE_NOT_FOUND` for the unimplemented `src/state/appReducer.js`.
+- Implement — `npm test` passed all 8 tests covering initial state, both toggle directions, tab changes, unknown actions, invalid tab payloads, frozen state/action immutability, and deterministic results.
+- Refactor review — reviewed the small reducer and provider. Their current structure required no additional refactoring.
+- `npm run build` passed, including AppProvider through the normal JSX entry point.
+- Source inspection found only scaffold code before this task. Legacy React 3/6 code was unavailable, so historical `class`, inverted `dataset.theme`, and reducer side-effect bugs could not be reproduced. State management was implemented directly from the contract.
+
+Provider consumer interaction tests, theme UI, DOM theme synchronization, pagination, layout, and Profiler verification remain pending. No dependencies were added for this task.
