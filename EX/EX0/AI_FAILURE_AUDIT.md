@@ -1,16 +1,50 @@
 # EX0 AI Failure Audit
 
-## Current record
+## Review scope and result
 
-Actual AI failures observed during EX0 development so far — 2.
+Final engineering review performed by the AI agent on December 4, 2026 against commit d32961c and the working tree. Source inspection and automated checks identified no verified AI-generated production-code failures. Three verified AI-generated tooling/command failures occurred during development and documentation. All three are recorded below with actual snippets and evidence.
 
-## Failure 1 — Incompatible lint dependency selection
+The Corrected Production Code fields identify whether application source required a change. Operational corrections are recorded with their actual sequence. No broken React implementation is invented.
 
-### Hallucination Tracking
+Hallucination Tracking uses generated commands, retained terminal output, historical npm logs, and committed configuration. Engineering Analysis explains cause and impact. Verified Manual Fix distinguishes agent corrections from student manual checks.
 
-During Sprint 1 integration, the agent assumed that installing the current ESLint and React lint plugin together would resolve compatible versions.
+## Status definitions
 
-The actual command was `npm install -D eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react globals --fetch-retries=0 --fetch-timeout=30000`. It exited with code 1. Observed npm output included the following lines.
+| Status | Meaning |
+| --- | --- |
+| Detected & Fixed | A real failure was observed and its correction passed the stated agent-run verification. |
+| Detected & Unresolved | A real failure remains unresolved. No current entry has this status. |
+| Not Detected | No verified failure was found within the listed checks. |
+| Not Applicable | The field or scenario does not apply to this implementation. |
+| Not Verified | The required observation or student evidence has not been obtained. |
+
+Student manual verification is **Not Verified** for every failure. Agent-operated browser checks and automated tests are attributed to the agent.
+
+## EX0-AI-001
+
+### Failure ID
+
+EX0-AI-001
+
+### Title
+
+Incompatible lint dependency selection.
+
+### Affected File
+
+EX0/package.json and EX0/package-lock.json tooling configuration. The initial failed install did not establish the proposed dependency set. The final configuration is EX0/eslint.config.js.
+
+### Original AI-Generated Snippet
+
+Actual command issued during Sprint 1 integration.
+
+```sh
+npm install -D eslint @eslint/js eslint-plugin-react-hooks eslint-plugin-react globals --fetch-retries=0 --fetch-timeout=30000
+```
+
+### Evidence
+
+The command exited with code 1. Actual terminal diagnostics included these lines.
 
 ```text
 npm error code ERESOLVE
@@ -19,23 +53,85 @@ npm error Conflicting peer dependency: eslint@9.39.5
 npm error peer eslint@"^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7" from eslint-plugin-react@7.37.5
 ```
 
+The original log remains at C:/Users/PC/AppData/Local/npm-cache/_logs/2026-12-04T08_11_37_247Z-debug-0.log. The final review reread its command title, ERESOLVE diagnostic, selected version, plugin peer range, and exit 1. The excerpt preserves evidence independently of that machine-local log.
+
 ### Engineering Analysis
 
-The agent chose unqualified current versions before checking the plugin's supported ESLint major. The React plugin did not accept ESLint 10. Dependency installation stopped, blocking the requested lint verification. This was a tooling compatibility mistake.
+The React lint plugin rejected ESLint 10. Dependency resolution stopped before lint could run. An intermediate retry with ESLint 9 installed but emitted an unsupported-version warning. The final correction removed the unnecessary plugin and retained the current ESLint major with the compatible Hooks plugin.
 
-### Verified Manual Fix
+### Root Cause
 
-The agent first tried ESLint 9, which installed but reported that the version was unsupported. The final correction uses ESLint 10 with @eslint/js 10 and eslint-plugin-react-hooks, whose installed peer metadata explicitly accepts ESLint 10. The unnecessary eslint-plugin-react dependency was removed. ESLint's unused-variable rule allows PascalCase JSX bindings.
+The agent assumed current package versions were mutually compatible without inspecting the React plugin's peer range.
 
-Agent verification completed successfully with npm run lint, npm test (35 tests), npm run build, and npm ls --depth=0. The final installed list contains ESLint 10.16.0 and no eslint-plugin-react. No human manual verification has been supplied.
+### Corrected Production Code
 
-## Failure 2 — Clean install attempted while Vite held a native module
+Application source change — **Not Applicable**. The correction affects tooling. The actual final manifest values are @eslint/js ^10.0.1, eslint ^10.16.0, eslint-plugin-react-hooks ^7.1.1, and globals ^17.15.0. eslint-plugin-react is absent. The lint script is `eslint . --max-warnings=0`.
 
-### Hallucination Tracking
+The corrected eslint.config.js is reproduced exactly below.
 
-During standalone-install verification, the agent ran npm ci while its own Vite preview was still running on Windows. The agent assumed the dependency tree could be replaced while the server was active.
+```js
+import js from '@eslint/js';
+import reactHooks from 'eslint-plugin-react-hooks';
+import globals from 'globals';
 
-The actual command was `npm ci --fetch-retries=0 --fetch-timeout=30000`. It exited with code 1. Observed output included the following lines.
+export default [
+  { ignores: ['dist/**', 'node_modules/**'] },
+  js.configs.recommended,
+  {
+    files: ['**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      sourceType: 'module',
+      parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: { ...globals.browser, ...globals.node },
+    },
+    plugins: { 'react-hooks': reactHooks },
+    rules: {
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+      'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z]' }],
+    },
+  },
+];
+```
+
+### Verification Method
+
+The agent inspected installed Hooks peer metadata accepting ESLint 10, then ran npm install, npm ls --depth=0, npm run lint, npm test, and npm run build. A subsequent clean npm ci passed after resolving EX0-AI-002. The final review compared the manifest with commit d32961c and reran lint, tests, and build.
+
+### Verification Result
+
+Installed tooling showed ESLint 10.16.0 and no eslint-plugin-react. Clean installation succeeded. Final-review lint exited 0 with zero warnings, all 35 tests passed, and build exited 0. The unused-variable rule allows PascalCase JSX bindings, so component tests and source review supplement lint.
+
+### Status
+
+**Detected & Fixed** by the AI agent. Student manual verification — **Not Verified**.
+
+## EX0-AI-002
+
+### Failure ID
+
+EX0-AI-002
+
+### Title
+
+Clean installation attempted while Vite held a Windows native module.
+
+### Affected File
+
+EX0/node_modules/@rolldown/binding-win32-x64-msvc/rolldown-binding.win32-x64-msvc.node and the install workflow. This generated file is ignored by Git. Application source was unaffected.
+
+### Original AI-Generated Snippet
+
+Actual command issued while the agent's Vite server was running.
+
+```sh
+npm ci --fetch-retries=0 --fetch-timeout=30000
+```
+
+### Evidence
+
+The invoked command returned code 1. Actual terminal output included these lines.
 
 ```text
 npm error code EPERM
@@ -43,87 +139,146 @@ npm error syscall unlink
 npm error path C:\Users\PC\Documents\WEB-LAB05\EX\EX0\node_modules\@rolldown\binding-win32-x64-msvc\rolldown-binding.win32-x64-msvc.node
 ```
 
-### Engineering Analysis
-
-The running Vite process had loaded the Rolldown native binding. Windows prevented npm from unlinking the file. The failed clean install interrupted dependency replacement and required recovery before final checks. The agent should have stopped its own server before npm ci.
-
-### Verified Manual Fix
-
-The agent stopped its owned Vite process, then reran npm ci with the same options. Installation succeeded, adding 200 packages and auditing 201 packages with 0 vulnerabilities. npm run lint passed, npm test passed all 35 tests, and npm run build passed. Recovery was verified by the agent. No human manual verification has been supplied.
-
-The intentional scaffold existence check failed because package.json was absent in the empty EX0 folder. This is expected Contract → Fail Test evidence and is excluded from the AI failure count. Full dashboard verification remains pending.
-
-The npm registry required network permission in this environment. Environment access restrictions are setup constraints and are excluded from the AI failure count.
-
-## Exercise 0.1 verification evidence
-
-The agent ran `npm test` before implementing the reducer. It exited with code 1 and reported `ERR_MODULE_NOT_FOUND` for `src/state/appReducer.js`. This intentional TDD failure is excluded from AI failures.
-
-After implementation, `npm test` passed 8 tests with 0 failures, and `npm run build` passed. Frozen state/action tests cover reducer immutability. Source review confirms that the reducer contains only state calculations and that AppProvider nests state and dispatch providers as required. These are agent-run checks.
-
-Legacy React 3/6 source was unavailable in EX0. The slide's historical bugs were not reproduced or counted as AI failures. Provider interactions were subsequently tested in the theme task. Profiler verification remains pending.
-
-No observed AI failure requires a Hallucination Tracking, Engineering Analysis, or Verified Manual Fix entry for this task. The entry format below applies when a real failure occurs.
-
-## ThemeToggle verification evidence
-
-Before implementation, the agent ran npm test. The 8 reducer tests passed and the DOM suite failed to resolve the missing ThemeToggle.jsx import. This is intentional TDD evidence and is excluded from AI failures.
-
-After implementation, npm test passed all 13 tests and npm run build passed. DOM tests exercised correct theme synchronization, keyboard controls, active tab changes, render isolation under test-only parent page changes, and reducer purity checks for DOM, storage, and fetch. Real Chrome confirmed focus-visible with a 3px outline in both themes and Enter/Space theme switching. React DevTools Profiler has not been used.
-
-The first local preview ran inside the sandbox and was unreachable from the browser. Restarting the same Vite command with network permission made it accessible. This was an environment constraint. No application code correction was needed.
-
-No actual AI defect was observed in this task. Hallucination Tracking, Engineering Analysis, and Verified Manual Fix entries remain available for actual future failures.
-
-## Pagination verification evidence
-
-Before implementation, the agent ran npm test. The existing 13 tests passed. The pagination suite failed because EvidenceDashboard.jsx did not exist. This expected TDD failure is excluded from AI failures.
-
-After implementation, npm test passed 31 tests with 0 failures, including 18 pagination cases. npm run build also passed. Tests cover slices, total pages, first/last/empty states, out-of-range page inputs, dataset and pageSize changes, stable keys, and App theme/render isolation. Source review confirmed that pagination has no useEffect and only page is stored in state. Verification was agent-run with Node and jsdom. Browser pagination and React DevTools Profiler checks remain pending.
-
-Legacy React 8 source was unavailable. Historical slide bugs were neither reproduced nor counted. No actual AI failure was observed during this task, so no fabricated fix entry is included.
-
-## Responsive layout verification evidence
-
-Before styling, the Chrome contract check returned false with gridDisplay block, containerType normal, and shellMinHeight 0px. This was expected missing functionality before implementation and is excluded from AI failures.
-
-After styling, Chrome confirmed inline-size containment, grid layout, and shell minimum height matching the viewport. Checks covered 320, 375, 768, and 1440px viewports with no horizontal overflow, independent container widths producing 1/2/3 columns, long-title wrapping, text enlargement, control dimensions, keyboard focus, and color contrast. npm test passed 31 tests, npm run build passed, and git diff --check passed. README.md records observed measurements and verification limits.
-
-No legacy React 7 source or 800px container was present. No actual AI failure was observed in this task. Physical device behavior, other browser engines, actual browser zoom, forced-colors mode, and React DevTools Profiler remain unverified.
-
-## Sprint 1 integration verification evidence
-
-The new dashboard test suite first failed to resolve the missing DashboardLayout.jsx. Existing tests passed. This was the intentional TDD stage and is excluded from AI failures.
-
-Final clean-install verification passed npm ci, lint, 35 tests, and build. Tests cover the pure reducer and frozen inputs, both contexts, theme synchronization, selected archive sections, keyboard navigation, page resets, boundaries, stable card keys, and ThemeToggle render isolation through App. Chrome checked the integrated layout at 320, 375, 768, and 1440px with no overflow and all controls at least 44 × 44px. Browser checks confirmed section switching, theme preservation, final-page controls, navigation landmarks, and visible focus.
-
-React DevTools Profiler status is **Not Verified**. The inspected browser exposed a DevTools hook with zero registered renderers, and no usable Profiler panel/recording was obtained through the available automation. Automated render spies passed. They do not provide a React DevTools Profiler recording. README.md contains the manual verification procedure.
-
-The agent inspected six actual Git commits, five affecting EX0. The minimum two-commit requirement is satisfied by existing history. No commit was created during Sprint 1 integration.
-
-## Recording rules
-
-Capture evidence when an actual AI failure occurs. Aim for approximately three representative failures if available and report the actual number. Never fabricate errors, logs, test results, or deliberate defects. Instructor-injected bugs and intentional TDD failures are excluded.
-
-## Entry format for future observed failures
-
-Create an entry only after a real failure has been observed. Preserve the following information for each entry.
-
-### Hallucination Tracking
-
-- Task and affected file or component.
-- Actual incorrect AI assumption, generated code, or claim.
-- Discovery steps and exact observed evidence, including command output or a reproducible UI observation.
+The original log remains at C:/Users/PC/AppData/Local/npm-cache/_logs/2026-12-04T08_15_40_288Z-debug-0.log. The final review reread its npm ci title, EPERM unlink diagnostic, exact binding path, and internal npm exit -4048. The enclosing command execution reported failure as code 1.
 
 ### Engineering Analysis
 
-- Root cause and relevant Code Contract.
-- Observed impact and affected inputs or interactions.
+Vite had loaded the native Rolldown binding. Windows prevented unlinking it while npm replaced node_modules. Installation stopped partway, requiring a successful clean reinstall before final checks.
 
-### Verified Manual Fix
+### Root Cause
 
-- Concrete manual correction and changed code.
-- Actual verification command or manual steps and observed result.
-- Verification author and status. An agent-run check must be attributed to the agent. Human manual verification must await actual human evidence.
+The agent scheduled clean dependency replacement before stopping its own preview process and failed to account for Windows file locking.
 
-Pending fixes or verification remain explicitly pending. Do not describe a proposed fix as verified.
+### Corrected Production Code
+
+**Not Applicable**. No application patch was needed. The agent sent Ctrl+C to its owned Vite session 65374, waited for exit, and reran the same command after releasing the lock.
+
+```sh
+npm ci --fetch-retries=0 --fetch-timeout=30000
+```
+
+README.md documents stopping Vite before clean dependency replacement on Windows.
+
+### Verification Method
+
+After stopping Vite, the agent ran npm ci, npm run lint, npm test, and npm run build in EX0, checking actual exit statuses. Final review reran validation against the recovered installation.
+
+### Verification Result
+
+Recovery npm ci exited 0, added 200 packages, and audited 201 packages with 0 vulnerabilities. Lint, all 35 tests, and build passed. Final-review lint, all 35 tests, and build also passed.
+
+### Status
+
+**Detected & Fixed** by the AI agent. Student manual verification — **Not Verified**.
+
+## EX0-AI-003
+
+### Failure ID
+
+EX0-AI-003
+
+### Title
+
+Unsupported duplicate-path operations in an audit replacement patch.
+
+### Affected File
+
+EX0/AI_FAILURE_AUDIT.md. The rejected patch made no file change.
+
+### Original AI-Generated Snippet
+
+The exact opening operation lines of the generated patch are reproduced below. The audit text following the Add File directive is omitted from this excerpt.
+
+```text
+*** Begin Patch
+*** Delete File: C:/Users/PC/Documents/WEB-LAB05/EX/EX0/AI_FAILURE_AUDIT.md
+*** Add File: C:/Users/PC/Documents/WEB-LAB05/EX/EX0/AI_FAILURE_AUDIT.md
+```
+
+### Evidence
+
+During this final review, apply_patch returned the following actual error.
+
+```text
+apply_patch verification failed: invalid patch: multiple operations target C:\Users\PC\Documents\WEB-LAB05\EX\EX0\AI_FAILURE_AUDIT.md
+```
+
+### Engineering Analysis
+
+The patch parser rejected two operations targeting one path. The replacement audit was not written by that invocation, so documentation completion required a corrected operation sequence. Production source was unaffected.
+
+### Root Cause
+
+The agent assumed a delete-plus-add replacement of the same path was supported within a single patch.
+
+### Corrected Production Code
+
+**Not Applicable**. This was a documentation-editing command failure. The actual recovery used two separate awaited patch calls. Their operation payloads are reproduced below.
+
+```text
+*** Begin Patch
+*** Delete File: C:/Users/PC/Documents/WEB-LAB05/EX/EX0/AI_FAILURE_AUDIT.md
+*** End Patch
+```
+
+The second call added this audit at the same path with the Add File directive and its full replacement text. It completed before the final document checks.
+
+### Verification Method
+
+The agent checked both patch results and then checked the replacement audit's presence, required field headings, and exact copied ESLint configuration against the real source file. git diff --check verifies whitespace integrity.
+
+### Verification Result
+
+Both separate patch calls succeeded. Document validation passed for all three required field sets. The reproduced ESLint code exactly matched eslint.config.js after newline normalization. git diff --check exited 0.
+
+### Status
+
+**Detected & Fixed** by the AI agent. Student manual verification — **Not Verified**.
+
+## Engineering review matrix
+
+Not Detected reports the outcome of the listed checks. Contracts require integer pages, positive integer pageSize, and clips arrays with unique stable string IDs.
+
+| Concern | Status | Evidence and limit |
+| --- | --- | --- |
+| Reducer purity | Not Detected | State calculations only. Frozen-input tests pass. DOM MutationObserver, storage spies, and fetch spy see no activity from exercised actions. |
+| State mutation | Not Detected | Theme/tab updates return new objects and preserve frozen state/actions. Unknown actions preserve the original reference. |
+| Split Context | Not Detected | Two null-default contexts. State Provider encloses Dispatch Provider with direct values. Consumer tests pass. |
+| dataset.theme synchronization | Not Detected | ThemeSync assigns the current theme in useEffect with [theme]. Initial synchronization and round trips pass. Reducer has no DOM access. |
+| ThemeToggle render isolation | Not Detected | Dispatch-only memoized button sits outside local page state. App render-spy tests observe no extra button renders for page/section changes. |
+| React DevTools Profiler recording | Not Verified | Earlier Chrome inspection found a hook with zero registered renderers. No usable recording was obtained. README contains manual steps. |
+| Zero-effect pagination | Not Detected | Counts, offsets, slices, and currentPage are render calculations. Only page uses state. Dataset/pageSize boundary tests pass. A guarded self-update corrects page without an effect. |
+| Stable keys | Not Detected | Cards use key={clip._id}. Reorder tests preserve DOM identity. Final review checked all 20 fixture IDs for uniqueness. |
+| CSS Container Queries | Not Detected | Named inline-size container and 36rem/60rem queries. Earlier Chrome checks at a fixed 1440px viewport resized only the container to 320/700/1100px and observed 1/2/3 columns. |
+| 100dvh and overflow | Not Detected | Shell uses min-height 100dvh. Earlier Chrome emulation at 320/375/768/1440px found no overflow. Dynamic mobile browser chrome remains Not Verified. |
+| Accessibility on exercised paths | Not Detected | Native named buttons, aria-pressed, named nav landmarks, status text, keyboard tests, and focus styles. Earlier Chrome measured all controls at least 44 × 44px. |
+| Full device/accessibility coverage | Not Verified | Physical devices, screen readers, Safari/Firefox, forced colors, and actual browser zoom lack recorded verification. |
+| Legacy React 3/6/7/8 bugs | Not Applicable | No legacy source supplied. Slide examples were excluded from AI failure counts. |
+| Persistent WebSocket through 15 messages | Not Applicable | Pending Implementation. No EX0 WebSocket Code Contract exists. Network Inspection and connection persistence are Not Verified. |
+
+## Verification record
+
+Final-review commands ran from EX0 on December 4, 2026.
+
+| Check | Actual result | Performed by |
+| --- | --- | --- |
+| npm run lint | Exit 0, zero warnings | AI agent |
+| npm test | Exit 0, 8 Node tests and 27 Vitest tests passed | AI agent |
+| npm run build | Exit 0, Vite transformed 26 modules and built dist | AI agent |
+| Fixture uniqueness | PASS, 20 fixture IDs are unique | AI agent |
+| Source review | Only ThemeSync uses useEffect. EvidenceDashboard stores page. Keys and CSS match the matrix. | AI agent |
+| Historical npm logs | Both original error logs reread successfully | AI agent |
+| Audit document validation | Three failure entries contain the required fields. Copied ESLint configuration matches source. git diff --check passed. | AI agent |
+| Prior Chrome checks | Real observations retained from implementation tasks and described in README | AI agent |
+| Fresh browser/Profiler recording in final review | Not Verified, no recording performed | None |
+| Student Live Defense/manual execution | Not Verified, no student evidence supplied | None |
+
+The review updates documentation. No newly verified production-code defect required a patch.
+
+## Exclusions and pending work
+
+Intentional TDD missing-import failures and the pre-styling layout check are excluded. Sandbox network restrictions are environment constraints. The unsupported ESLint 9 retry belongs to EX0-AI-001's correction history. Instructor-injected bugs are excluded. All three genuine tooling failures in the available record are detailed above.
+
+WebSocket Live Defense is **Pending Implementation**. No WebSocket or 15-message trace was created. Later verification requires an assigned Code Contract and actual Network Inspection evidence.
+
+The repository contains seven real commits, six affecting EX0, including d32961c for Sprint 1 integration. The minimum two atomic-commit checkpoint is satisfied. This review creates no commit or push.

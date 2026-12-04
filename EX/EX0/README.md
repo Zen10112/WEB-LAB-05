@@ -120,9 +120,47 @@ Earlier checks below record independent container resizing, long-title wrapping,
 
 ## Git history checkpoint
 
-The inspected history already contains six actual commits, including five for EX0. The minimum two atomic commits is satisfied. Representative commits are 4ea22d3 for reducer/context architecture, 6552ab7 for theme behavior, b318c44 for pagination, and 494b275 for responsive styling. Sprint 1 integration changes are currently uncommitted.
+Final review confirmed seven actual commits, including six for EX0. The minimum two atomic commits is satisfied. Representative commits are 4ea22d3 for reducer/context architecture, 6552ab7 for theme behavior, b318c44 for pagination, 494b275 for responsive styling, and d32961c for Sprint 1 integration.
 
-Run `git log --oneline -- .` from EX0 to inspect its real history. AI_FAILURE_AUDIT.md records two actual tooling failures and their agent-verified corrections.
+Run `git log --oneline -- .` from EX0 to inspect its real history. AI_FAILURE_AUDIT.md records three actual tooling/edit-command failures and their agent-verified corrections. No verified production-code failure was identified during final review.
+
+## Live Defense
+
+The following steps are a student verification guide. Student execution and screenshots are **Not Verified** until actual evidence is supplied.
+
+### Explain Split Context and render ownership
+
+Open src/context/AppProvider.jsx and follow the hierarchy in Integrated architecture above. AppStateContext.Provider encloses AppDispatchContext.Provider. They expose state and dispatch directly. ThemeSync and DashboardLayout read state. ThemeToggle reads only dispatch and is memoized. Context separation avoids subscribing that button to state updates. Memo handles unchanged parent props. Local page state in EvidenceDashboard confines pagination updates to the grid/control subtree.
+
+Show src/main.jsx to establish that the real entry point wraps App in AppProvider. Then show the key={activeTab} on EvidenceDashboard. Changing sections remounts the page owner at page 1, while changing theme preserves the key and page. Follow the Profiler procedure above to inspect actual page-change renders. **Profiler status remains Not Verified** until a real recording is reviewed.
+
+### Explain and diagnose the pure reducer
+
+Open src/state/appReducer.js and identify the two actions, object spreads, unknown-action return, and tab-payload validation. The reducer receives state/action and returns the next state. A repeated call with the same inputs produces the same values. DOM, storage, and network operations belong outside it. Point to ThemeSync's effect for the legitimate DOM synchronization.
+
+Run npm test and identify the frozen state/action tests in src/state/appReducer.test.js and the DOM/storage/fetch checks in tests/theme.test.jsx. For an observed reducer bug, record the actual action type and payload at a breakpoint, compare expected state with the returned object, and inspect reference identity. An unknown or misspelled action returns the same reference by contract. A tab action uses activeTab as its payload property. Check whether an update mutated the input, lost the unrelated field, or returned the previous reference after changing its contents. Inspect the actual returned theme before investigating DOM synchronization. Keep any real failing output for the audit.
+
+### Explain zero-effect pagination
+
+Open EvidenceGrid.jsx and show its direct calculations. Thirteen reels at pageSize 6 produce totalPages 3. Page 3 has startIdx 12 and one visible card. Empty clips produce one empty page with disabled navigation. Cards use the stable clip._id key, and the reorder test verifies card identity.
+
+Show EvidenceDashboard's single page state and guarded page correction when data shrinks. totalPages, currentPage, startIdx, and visibleItems are calculated during render. ThemeSync is the only useEffect in production source. Demonstrate Next/Previous boundaries, then change archive sections and confirm page resets without changing theme. The fixtures are immutable source data, so no clips state is needed.
+
+### Demonstrate responsiveness and accessibility
+
+Run the app at 320, 768, and 1440 CSS pixels and inspect overflow and grid columns. Keep the viewport fixed and resize only the evidence container in DevTools to demonstrate @container behavior. Inspect container-type inline-size and shell min-height 100dvh. Use Tab, Shift+Tab, Enter, and Space to exercise enabled controls. Check visible focus, selected section state, page status, dark/light readability, and minimum 44 × 44px button dimensions.
+
+Earlier agent-run Chrome checks are recorded below. Physical devices, dynamic mobile browser chrome, screen readers, Safari/Firefox, forced colors, and actual browser zoom remain Not Verified.
+
+### Persistent WebSocket through 15 messages
+
+**Pending Implementation.** The current EX0 Code Contract contains no WebSocket feature. Persistent connection behavior and Network Inspection are **Not Verified**. No 15-message test has been performed.
+
+Once a WebSocket implementation is assigned and available, the defense check must use the actual application connection and actual Network inspection. Observe whether the same connection remains open while 15 application messages are exchanged, record any close/reconnect events, and retain the real trace. Vite's development/HMR connection cannot establish the application requirement. This guide supplies no connection count or message result.
+
+### Final review record
+
+On December 4, 2026, the agent reran lint with zero warnings, all 35 tests, and build successfully. A separate check confirmed 20 unique fixture IDs. Production-source review found no new verified defect requiring a patch. AI_FAILURE_AUDIT.md contains all three verified tooling/edit-command failures with original snippets, root causes, corrections, and agent verification. Student manual verification remains Not Verified.
 
 `npm test` runs both Node reducer tests and Vitest DOM tests. React DevTools Profiler checks remain pending. The Sprint 1 rubric requests at least two atomic commits. Propose one atomic Conventional Commit after each task for the user to execute.
 
@@ -137,7 +175,7 @@ Verified by the agent on December 4, 2026.
 - `npm run build` passed with Vite 8.4.1 and generated `dist/`.
 - Git status showed the EX0 scaffold files and the pre-existing untracked root rules file. EX1, EX2, and EX3 had no reported changes.
 
-Browser rendering, feature tests, and React DevTools Profiler verification are pending. Generated `dist/` and installed `node_modules/` are ignored by Git.
+At the scaffold stage, browser rendering, feature tests, and React DevTools Profiler verification were pending. Later checks are recorded in their respective sections. Generated `dist/` and installed `node_modules/` are ignored by Git.
 
 ## Exercise 0.1 state management
 
@@ -150,7 +188,7 @@ dispatch({ type: 'TOGGLE_THEME' });
 dispatch({ type: 'SET_ACTIVE_TAB', activeTab: 'evidence' });
 ```
 
-The reducer toggles dark/light, preserves unrelated fields, and returns the existing state for unknown actions or missing, non-string, or blank tab payloads. Tab IDs are nonempty strings. Available navigation tabs will be defined in the later UI task. Reducer code has no DOM, API, storage, or other side effects.
+The reducer toggles dark/light, preserves unrelated fields, and returns the existing state for unknown actions or missing, non-string, or blank tab payloads. Tab IDs are nonempty strings. The integrated UI provides reels and documents. Reducer code has no DOM, API, storage, or other side effects.
 
 Verified by the agent on December 4, 2026.
 
