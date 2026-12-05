@@ -5,6 +5,7 @@ import { ChatRoom } from './components/ChatRoom.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
 import { evidenceClips } from './data/evidenceClips.js';
 import { useSupportMessageMcp } from './hooks/useSupportMessageMcp.js';
+import { LogIn } from 'lucide-react';
 
 export default function App() {
   const evidenceStatus = useEvidenceMcp(evidenceClips);
@@ -48,16 +49,17 @@ export default function App() {
   }
 
   return (
-    <main>
-      <header>
-        <h1>Room chat</h1>
+    <main className="mx-auto min-h-dvh max-w-[52rem] p-[clamp(1rem,3vw,2rem)] [overflow-wrap:anywhere]">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="m-0 text-[2em] font-bold">Room chat</h1>
         {user ? <p className="account">{user.displayName || user.email || 'Signed in'}</p> : (
           <button type="button" onClick={signIn} disabled={!auth || checking || pending}>
+            <LogIn size={18} aria-hidden="true" focusable="false" />
             {pending ? 'Signing in…' : 'Sign in with Google'}
           </button>
         )}
       </header>
-      {firebaseSetupError && <p className="setup-note" role="status">Firebase setup required. {firebaseSetupError}</p>}
+      {firebaseSetupError && <p className="border border-[#a7b7c8] bg-[#edf3fa] p-4" role="status">Firebase setup required. {firebaseSetupError}</p>}
       {checking && <p role="status">Checking sign-in…</p>}
       {error && <p role="alert">{error}</p>}
       <p>Evidence search uses illustrative teaching data only. {evidenceStatus === 'registered'

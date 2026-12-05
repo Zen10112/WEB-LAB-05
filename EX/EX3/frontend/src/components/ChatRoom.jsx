@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRealtimeRoom } from '../hooks/useRealtimeRoom.js';
 import { mergeMessages, messageRequest } from '../messages.js';
+import { Send } from 'lucide-react';
+import styles from './ChatRoom.module.css';
 
 export function ChatRoom({ user }) {
   const [messages, setMessages] = useState([]);
@@ -54,9 +56,10 @@ export function ChatRoom({ user }) {
 
   const connected = Boolean(user) && connection.status === 'connected';
   return (
-    <section className="chat-room" aria-labelledby="room-heading">
+    <section className={styles.room} aria-labelledby="room-heading">
       <h2 id="room-heading">General room</h2>
-      <div className="message-list" role="log" aria-label="Messages">
+      <div className={styles.messages} role="log" aria-label="Messages" aria-live="polite"
+        aria-relevant="additions text" aria-atomic="false" tabIndex={0}>
         {!messages.length && <p>{user ? 'No messages loaded yet.' : 'Sign in to access this room.'}</p>}
         <ul>
           {messages.map(message => <li key={message._id}>
@@ -68,15 +71,18 @@ export function ChatRoom({ user }) {
       </div>
       {error && <p role="alert">{error}</p>}
       <form onSubmit={send}>
-      <label htmlFor="message">Message</label>
-      <textarea id="message" value={draft} onChange={event => setDraft(event.target.value)}
-        disabled={!connected || sending} maxLength={2000} required rows={3} aria-describedby="delivery-status" />
-      <div className="composer-footer">
-        <p id="delivery-status" role="status">{connected ? 'Connected to General room.'
-          : connection.status === 'unconfigured' ? 'Sign in and configure Pusher to connect.'
-            : connection.status === 'error' ? 'Realtime connection unavailable. Check Pusher configuration/network.' : 'Connecting…'}</p>
-        <button type="submit" disabled={!connected || sending || !draft.trim()}>{sending ? 'Sending…' : 'Send'}</button>
-      </div>
+        <label htmlFor="message">Message</label>
+        <textarea id="message" value={draft} onChange={event => setDraft(event.target.value)}
+          disabled={!connected || sending} maxLength={2000} required rows={3} aria-describedby="delivery-status" />
+        <div className={`${styles.footer} flex flex-wrap items-center justify-between gap-4`}>
+          <p id="delivery-status" role="status">{connected ? 'Connected to General room.'
+            : connection.status === 'unconfigured' ? 'Sign in and configure Pusher to connect.'
+              : connection.status === 'error' ? 'Realtime connection unavailable. Check Pusher configuration/network.' : 'Connecting…'}</p>
+          <button type="submit" disabled={!connected || sending || !draft.trim()}>
+            <Send size={18} aria-hidden="true" focusable="false" />
+            {sending ? 'Sending…' : 'Send'}
+          </button>
+        </div>
       </form>
     </section>
   );

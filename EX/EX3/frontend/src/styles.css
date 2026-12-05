@@ -1,109 +1,46 @@
-:root {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #202b38;
-  background: #f4f6f8;
-}
+@import "tailwindcss";
 
-* {
-  box-sizing: border-box;
-}
+@layer base {
+  :root {
+    font-family: system-ui, sans-serif;
+    line-height: 1.5;
+    color: #202b38;
+    background: #f4f6f8;
+  }
 
-body {
-  margin: 0;
-}
+  body { margin: 0; }
+  p { margin-block: 1em; }
 
-main {
-  max-width: 52rem;
-  margin-inline: auto;
-  min-height: 100dvh;
-  padding: clamp(1rem, 3vw, 2rem);
-  overflow-wrap: anywhere;
-}
+  button, textarea {
+    font: inherit;
+    border: 1px solid #6d7c8e;
+    border-radius: 0.25rem;
+  }
 
-header, .composer-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    background: #244e78;
+    color: #fff;
+    cursor: pointer;
+  }
 
-header h1 {
-  margin: 0;
-}
+  button:disabled {
+    background: #e2e7ed;
+    color: #506071;
+    cursor: default;
+  }
 
-button, textarea {
-  font: inherit;
-  border: 1px solid #6d7c8e;
-  border-radius: 0.25rem;
-}
+  :where(button, textarea, [tabindex="0"]):focus-visible {
+    outline: 3px solid #246c9c;
+    outline-offset: 3px;
+  }
 
-button {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0.5rem 1rem;
-  background: #244e78;
-  color: #fff;
-  cursor: pointer;
-}
-
-button:disabled {
-  background: #e2e7ed;
-  color: #506071;
-  cursor: default;
-}
-
-button:focus-visible, textarea:focus-visible {
-  outline: 3px solid #246c9c;
-  outline-offset: 3px;
-}
-
-.chat-room {
-  margin-top: 1.5rem;
-  padding: 1.25rem;
-  background: #fff;
-  border: 1px solid #c3cbd5;
-  border-radius: 0.25rem;
-}
-
-.chat-room h2 {
-  margin-top: 0;
-  font-size: 1.25rem;
-}
-
-.message-list {
-  min-height: 14rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  background: #f4f6f8;
-  max-height: 50dvh;
-  overflow-y: auto;
-}
-
-.message-list ul { list-style: none; margin: 0; padding: 0; }
-.message-list li { padding-block: 0.75rem; border-bottom: 1px solid #c3cbd5; }
-.message-list li p { margin-block: 0.25rem; white-space: pre-wrap; }
-.message-list time { font-size: 0.875rem; color: #506071; }
-
-label {
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-textarea {
-  display: block;
-  width: 100%;
-  padding: 0.75rem;
-  resize: vertical;
-}
-
-.composer-footer p {
-  flex: 1 1 15rem;
-}
-
-.setup-note {
-  padding: 1rem;
-  border: 1px solid #a7b7c8;
-  background: #edf3fa;
+  label { display: block; margin-bottom: 0.5rem; }
+  textarea { display: block; width: 100%; padding: 0.75rem; resize: vertical; }
 }

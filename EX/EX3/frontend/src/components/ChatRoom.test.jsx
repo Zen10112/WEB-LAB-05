@@ -85,3 +85,24 @@ test('write failure preserves draft and displays an error', async () => {
   await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/Service unavailable/));
   expect(screen.getByLabelText('Message').value).toBe('Keep draft');
 });
+
+test('chat has an explicit polite live log and keyboard-operable send button', async () => {
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => options.method === 'POST'
+    ? response({ _id: 'keyboard', text: 'Keyboard message', senderName: 'Student', createdAt: '2026-01-01' })
+    : response([])));
+  render(<ChatRoom user={user} />);
+  ready();
+  const log = screen.getByRole('log', { name: 'Messages' });
+  expect(log.getAttribute('aria-live')).toBe('polite');
+  expect(log.tabIndex).toBe(0);
+  const keyboard = userEvent.setup();
+  await keyboard.tab();
+  expect(document.activeElement).toBe(log);
+  await keyboard.tab();
+  expect(document.activeElement).toBe(screen.getByLabelText('Message'));
+  await keyboard.keyboard('Keyboard message');
+  await keyboard.tab();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Send' }));
+  await keyboard.keyboard('{Enter}');
+  await waitFor(() => expect(screen.getByText('Keyboard message')).toBeTruthy());
+});

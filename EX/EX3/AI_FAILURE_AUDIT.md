@@ -1,5 +1,7 @@
 # EX3 AI Failure Audit
 
+Current verified total: **0 production-code failures, 1 documentation failure (EX3-AI-001) and 1 tooling/editing failure (EX3-AI-002)**. Task sections below preserve their historical results; the latest task evidence appears at the end.
+
 ## Preparation scope
 
 The preparation task created an independent EX3 baseline from reviewed EX2 commit 9df0dec. Reused code includes Firebase Modular auth, useRealtimeRoom, the messaging API and Change Stream publisher. Database, package identities, page title, backend logging/port and frontend proxy are scoped to EX3. Later tasks add read-only evidence search and a consent-gated sendSupportMessage tool, with native API limitations documented below.
@@ -76,3 +78,40 @@ Validated room/message primitives are captured before awaiting confirmation. The
 **Verification Method / Result:** Agent-run npm test passed 33 tests in six frontend files. Ten new tests cover deferred Approve (zero network/token activity before approval, then exactly one POST with reviewed text/room and Firebase Bearer token), Cancel (zero token/fetch), missing/rejected/bypassed confirmation, unavailable dialog, invalid inputs, changed caller arguments, unmount/sign-out, cancellation while acquiring a token, StrictMode cleanup and API error without automatic retry. npm run build passed with 35 modules. Existing evidence search, authentication, chat and room lifecycle tests remained green. No real message was sent by these mock tests. Backend was unchanged; its earlier results were not rerun or presented as fresh results here.
 
 **Verified Manual Fix / Status:** No new failure required a corrective production patch. Implementation and verification are AI-authored/agent-run. Student manual fixes and manual verification are **Not Verified**. Native WebMCP Approve/Cancel, actual requestUserInteraction availability and real Firebase-authenticated persistence remain **Not Verified**. In a current client lacking the interaction capability, the implemented result is cancellation, not a successful send. No llms.txt, new consent framework or Sprint 3 result is claimed.
+
+## Exercise 3.2 — llms.txt, styling and accessibility task
+
+**Hallucination Tracking:** No new verified production-code failure was identified. One editing-tool failure occurred while updating README and is recorded as EX3-AI-002 below. The intentional pre-implementation accessibility test failed because aria-live was null rather than explicit polite. The previous log role already implied polite semantics; this missing-explicit-attribute baseline is not treated as an AI failure.
+
+**Engineering Analysis:** The requested Tailwind CSS/Vite plugin and lucide-react were added only to EX3. Existing room/message CSS moved into ChatRoom.module.css and shell/flex layout uses Tailwind utilities. No styled-components/phosphor-react import/package existed to remove. Styling changes retain the existing palette/layout. Decorative SVGs use aria-hidden=true and focusable=false, while button text provides the name. The log is explicitly polite, keyboard-focusable and styled with a visible focus outline.
+
+llms.txt describes the actual REST/tool schemas, body/string constraints, authentication and consent behavior. Source review found no rate limiter; the file states there is no enforced application request quota and no implemented quota-based 429 path. Agent-use policies are distinguished from implemented security boundaries: no claim is made for a prompt-injection detector, server-verified human consent, private-room authorization or provider quota. Backend behavior was not changed.
+
+**Verification Method / Result:** npm test passed 34 tests in six frontend files; npm run build passed (2231 modules transformed; bundled JS 389.62 kB). The new keyboard test tabs through log → composer → Send, then uses Enter to send a mocked message. Existing search, consent, chat and authentication tests stayed green. Dependency installation reported 0 vulnerabilities. The built llms.txt matched the source file byte-for-byte, and actual browser fetch returned 200 text/plain.
+
+Actual Chrome setup-state measurements on December 5, 2026:
+
+| Viewport | document scrollWidth | Main width | Button heights |
+| --- | --- | --- | --- |
+| 320×812 | 320 | 320 | 44px / 44px |
+| 768×1024 | 768 | 768 | 44px / 44px |
+| 1440×900 | 1440 | 832 | 44px / 44px |
+
+The log had aria-live=polite and tabIndex=0. An actual Tab key focused it; computed outline was solid, 3px, rgb(36,108,156). The accessibility tree exposed named buttons, a labeled textbox, headings, status messages and the polite Messages log. Button SVGs were aria-hidden. At 1440×900, main min-height was 900px and header display was flex, confirming the compiled layout utilities. A 320px full-page screenshot was inspected. No horizontal overflow was found at the measured widths.
+
+Source-palette contrast calculations were body text/gray background 13.24:1, body text/white 14.34:1, white/enabled-button background 8.62:1, timestamp/gray 5.96:1, focus outline/white 5.68:1 and input border/white 4.26:1. These calculations and setup-state browser checks do not prove every signed-in state or full WCAG 2.2 conformance.
+
+**Verified Manual Fix / Status:** Changes and checks are AI-authored/agent-run. Student manual verification, actual screen-reader announcements, signed-in browser keyboard interaction, Google popup accessibility, native WebMCP consent and live service delivery remain **Not Verified**. Backend tests were not rerun for this frontend/documentation-only task. No other exercise or MongoDB configuration was changed. No full accessibility certification or Sprint 3 metric is claimed.
+
+### EX3-AI-002 — README patch used nonmatching line context
+
+- **Failure ID / Title:** EX3-AI-002, failed documentation patch context.
+- **Affected File:** Agent apply_patch invocation targeting README.md; production code was unaffected.
+- **Original AI-Generated Snippet:** A removal line starting `-Native Approve/Cancel and real authenticated persistence remain **Not Verified** in the current environment.` was used as if that sentence occupied a complete line. A follow-up used a stale introductory paragraph.
+- **Evidence:** Both actual tool calls returned `apply_patch verification failed: Failed to find expected lines`. Reading the file showed the sentence embedded within a longer paragraph and an already updated introduction.
+- **Engineering Analysis:** The tool rejected the unmatched edits; those attempts did not update the document. This delayed documentation completion but introduced no application defect or test failure.
+- **Root Cause:** The agent used partial/outdated line context instead of the file's current complete lines.
+- **Corrected Production Code:** Not Applicable. After reading the actual paragraphs, the agent patched the complete matching lines and added the discoverability/accessibility section.
+- **Verification Method:** Inspect the successful patch result and current README diff, then run git diff --check.
+- **Verification Result:** The corrected patch completed successfully and the whitespace check passed. README now describes llms.txt, styling and the actual measured checks.
+- **Status:** Detected & Fixed by the AI agent. Student manual verification is Not Verified. This is counted separately from production-code failures.

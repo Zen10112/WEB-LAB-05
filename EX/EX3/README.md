@@ -1,6 +1,6 @@
 # Lab 5 EX3
 
-Independent React + Vite frontend and Express 5/Mongoose 8 backend, reused from EX2 commit 9df0dec. Firebase Modular authentication, useRealtimeRoom, messaging API, MongoDB Change Stream publishing and their tests are copied locally. EX3 does not import runtime files or node_modules from another exercise. Exercise 3.1 adds read-only evidence search; the Exercise 3.2 sendSupportMessage tool is consent-gated and fails closed when interaction is unavailable. Remaining tasks are in TASK_DECOMPOSITION.md.
+Independent React + Vite frontend and Express 5/Mongoose 8 backend, reused from EX2 commit 9df0dec. Firebase Modular authentication, useRealtimeRoom, messaging API, MongoDB Change Stream publishing and their tests are copied locally. EX3 does not import runtime files or node_modules from another exercise. Exercise 3.1 adds read-only evidence search; Exercise 3.2 adds the consent-gated send tool, llms.txt and styling/accessibility updates. Native API/service verification and Sprint 3 remain pending as documented in TASK_DECOMPOSITION.md.
 
 ## Install and run
 
@@ -96,7 +96,19 @@ The hook captures validated room/message strings, then awaits the execution clie
 
 Agent-run tests on December 5, 2026 passed **33 frontend tests** and build (35 modules). Ten new tests use explicit registration/client/dialog/HTTP mocks. Approve verifies full prompt, waiting before network activity, one POST and Firebase Bearer token. Cancel verifies no token acquisition/fetch. Other cases cover missing/rejected/bypassed confirmation, invalid inputs, changed arguments while waiting, unmount/sign-out, cancellation during token acquisition, StrictMode and API failure without retry. These are automated mocks, not real human consent or native WebMCP verification.
 
-For manual verification on a client that actually supplies requestUserInteraction, sign in and invoke sendSupportMessage with `{ "roomId": "general", "message": "Demo support message" }`. Review both values in the confirmation. Approve should issue one authenticated POST; Cancel should issue none. A client without the capability must report cancellation and issue no POST. Do not inject a fake browser API and report that as native success. Native Approve/Cancel and real authenticated persistence remain **Not Verified** in the current environment. No new confirmation framework, llms.txt or styling/icon migration is included in this task.
+For manual verification on a client that actually supplies requestUserInteraction, sign in and invoke sendSupportMessage with `{ "roomId": "general", "message": "Demo support message" }`. Review both values in the confirmation. Approve should issue one authenticated POST; Cancel should issue none. A client without the capability must report cancellation and issue no POST. Do not inject a fake browser API and report that as native success. Native Approve/Cancel and real authenticated persistence remain **Not Verified** in the current environment.
+
+## Exercise 3.2 — discoverability, styling and accessibility
+
+frontend/public/llms.txt is served at /llms.txt by Vite and copied unchanged into the build. It describes the actual REST/tool schemas, Pusher event, authentication and consent boundaries, and agent-use policies. No rate limiter exists: the file explicitly states there is no implemented requests-per-minute/concurrency quota or quota-based 429 response. The 16kb parser limit and field lengths are payload constraints. No unverified provider quota, prompt-injection filter or private-room authorization is claimed.
+
+Tailwind CSS 4.3.5 uses the Vite plugin and supplies shell/header/footer utility classes. ChatRoom.module.css scopes the existing room/message styles; styles.css retains global control/focus styles. lucide-react 1.88.0 supplies decorative LogIn and Send icons, hidden from assistive technology while button text preserves the accessible names. No styled-components or phosphor-react package/import existed to remove. The layout, palette, forms and messaging behavior are retained. Setup references: [Tailwind with Vite](https://tailwindcss.com/docs/installation/using-vite), [Vite CSS Modules](https://vite.dev/guide/features.html#css-modules), [Lucide accessibility](https://lucide.dev/how-to/accessibility).
+
+The message log explicitly has aria-live="polite", aria-relevant="additions text", aria-atomic="false" and tabIndex=0. Its keyboard focus has the same visible 3px outline as form controls. Labels, semantic buttons, status/error roles and 44px minimum button dimensions remain. A new test uses Tab to focus log → composer → Send and Enter to send a mock message.
+
+Agent checks on December 5, 2026 passed 34 frontend tests and build. /llms.txt returned 200 text/plain and matched the built file. Actual Chrome setup-state checks at 320×812, 768×1024 and 1440×900 showed no horizontal overflow; both buttons were 44px high. Tab focused the log with a solid 3px rgb(36,108,156) outline. Desktop main width was 832px and min-height matched the 900px viewport. Palette calculations gave body text/background contrast 13.24:1, white/enabled-button background 8.62:1, timestamp/background 5.96:1 and input border/white 4.26:1.
+
+These checks address [reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [visible focus](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html), but are not a full WCAG 2.2 conformance certification. Real screen-reader announcements, Google popup accessibility, signed-in browser interactions, native WebMCP approval and the complete live-service flow remain Not Verified. No signed-in state or browser API was fabricated for the browser checks.
 
 ## General checks and limitations
 
