@@ -24,11 +24,11 @@ Preparation completed with 16 frontend tests, 15 backend tests, build and syntax
 5. Passed Approve/Cancel and eight additional consent/lifecycle/error tests (33 total frontend tests), plus build. Native interaction and real authenticated writes remain Not Verified; tests use explicit mocks.
 6. Latest styling/accessibility checks pass 34 frontend tests and build. Chrome setup-state checks at 320/768/1440px widths found no overflow and 44px buttons. Tab focused the log with a 3px visible outline. llms.txt returned 200 text/plain and was preserved in the build. Full screen-reader/native/live-service verification remains Not Verified.
 
-## Sprint 3 — integrated workspace (pending)
+## Sprint 3 — integration checked; native/manual metrics pending
 
-1. Integrate the read-only and consent-gated tools with the reused Firebase/Pusher/Change Stream chat.
-2. Verify exactly one active Pusher application WebSocket across 10 messages in the same room using real Chrome Network WS inspection; distinguish Vite HMR and StrictMode's disposed development connection.
-3. Check keyboard interaction, focus, labels and aria-live="polite" against the WCAG 2.2 requirements. Test actual human approval for agent-initiated messages.
-4. Run tests/build, document real service results and update the audit. Live service/agent behavior stays Not Verified until actually checked.
+1. Reviewed existing App → Firebase state → sendSupportMessage → authenticated API → insert publisher → useRealtimeRoom → ChatRoom wiring. Added a full App integration test under StrictMode using explicit SDK/HTTP/dialog mocks; no production defect requiring a patch was found.
+2. Passed exactly 10 approved agent messages with one active mocked Pusher client and no additional client creation during sends. A publisher test checks 10 distinct inserts/duplicate replays produce 10 broadcasts. Real Network WS inspection remains Not Verified; README provides user-operated steps and separates Vite/StrictMode sockets.
+3. Integration checks confirm aria-live="polite" and mocked Approve/Cancel behavior, including no POST on unavailable interaction. Existing keyboard tests pass. Native approval, screen-reader output and full WCAG 2.2 conformance remain Not Verified.
+4. Passed 36 frontend tests, 16 backend tests, build and backend syntax checks. Local MongoDB still reports setName null; Firebase/Pusher .env files are absent. No Computer Use/browser automation was used for this Sprint task. README is shortened around setup and a manual metric checklist; audit records actual evidence.
 
-Use Contract → Fail Test → Implement → Refactor for each assigned task. Exercises 3.1/3.2 implementation is present with native API limitations documented. Sprint 3 live integration/verification and complete manual accessibility checks remain pending.
+Use Contract → Fail Test → Implement → Refactor for each assigned task. The current integration already satisfied the new automated tests, so no failing implementation or production refactor was manufactured. Native/service metrics and complete manual accessibility checks still require the user's configured environment and observations.

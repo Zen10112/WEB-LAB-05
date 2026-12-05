@@ -69,3 +69,33 @@ for (const failure of ['stream', 'trigger']) {
     } finally { watch.mock.restore(); }
   });
 }
+
+test('Sprint 3: 10 distinct inserts broadcast 10 room messages without duplicate replay', async () => {
+  const stream = new EventEmitter();
+  stream.close = mock.fn(async () => {});
+  const watch = mock.method(Message, 'watch', () => stream);
+  const trigger = mock.fn(async () => {});
+  const errors = [];
+  let stop;
+  try {
+    stop = startMessageStream({ trigger }, error => errors.push(error));
+    for (let index = 1; index <= 10; index += 1) {
+      const change = { operationType: 'insert', fullDocument: {
+        _id: `sprint-${index}`, roomId: 'general', text: `Sprint demo ${index}`,
+        senderName: 'Sprint student', createdAt: new Date(),
+      } };
+      stream.emit('change', change);
+      stream.emit('change', change);
+    }
+    await setImmediate();
+    assert.equal(watch.mock.callCount(), 1);
+    assert.equal(trigger.mock.callCount(), 10);
+    assert.deepEqual(trigger.mock.calls.map(call => call.arguments[2]._id),
+      Array.from({ length: 10 }, (_, index) => `sprint-${index + 1}`));
+    assert.ok(trigger.mock.calls.every(call => call.arguments[0] === 'room-general' && call.arguments[1] === 'chat-message'));
+    assert.deepEqual(errors, []);
+  } finally {
+    if (stop) await stop();
+    watch.mock.restore();
+  }
+});

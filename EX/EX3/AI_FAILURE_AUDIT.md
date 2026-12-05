@@ -115,3 +115,25 @@ Source-palette contrast calculations were body text/gray background 13.24:1, bod
 - **Verification Method:** Inspect the successful patch result and current README diff, then run git diff --check.
 - **Verification Result:** The corrected patch completed successfully and the whitespace check passed. README now describes llms.txt, styling and the actual measured checks.
 - **Status:** Detected & Fixed by the AI agent. Student manual verification is Not Verified. This is counted separately from production-code failures.
+
+## Sprint 3 — integrated workspace verification
+
+**Hallucination Tracking:** No new verified AI-generated failure was identified in this task. Counts remain zero production-code failures, one documentation failure and one tooling/editing failure. Existing App wiring already integrates the Firebase state, both WebMCP hooks and ChatRoom. No production defect was reproduced, so no faulty implementation, artificial failing test or unrelated refactor was created.
+
+**Engineering Analysis:** App mounts useSupportMessageMcp for the signed-in Firebase user. The tool uses messageRequest and Firebase token acquisition; the API independently verifies tokens and persists trusted sender fields. The single insert publisher owns Pusher broadcasts. useRealtimeRoom receives those events with [roomId] connection dependencies, and ChatRoom merges stable document IDs into the polite log. This source-level integration was reviewed without modifying production code.
+
+The new StrictMode App integration tests use explicit Firebase state, WebMCP registration/interaction, native-dialog and HTTP/Pusher mocks. Ten approved tool invocations flow through the real App hooks/messageRequest into mocked POST responses/events and the real ChatRoom. Each step checks the same sole active mock client, unchanged client-creation count during sends and one additional displayed message. Cleanup leaves zero active mock clients and removes the tools. The disposed initial StrictMode client is distinguished from the one active client. Cancel and absent interaction capability leave mock history and HTTP/token call counts unchanged.
+
+A separate backend publisher test feeds 10 distinct insert events and duplicate replays through the actual publisher with mocked Message.watch/Pusher. It verifies one watcher and exactly 10 ordered room-general/chat-message broadcasts. This is not a real MongoDB Change Stream. The frontend test's delivery boundary is also mocked; these separate tests do not establish an actual end-to-end service pipeline or a real WebSocket connection.
+
+**Verification Method / Result:** On December 5, 2026, npm test passed 36 tests across seven frontend files, npm run test:backend passed 16 tests, npm run build passed and npm run check:backend passed. Existing API tests used real lab05_ex3 persistence with mocked Firebase verification and removed only their own fixture IDs. A fresh read-only hello command returned database lab05_ex3, setName null and isWritablePrimary true. Both frontend/.env and backend/.env were absent. No MongoDB configuration was changed and no other exercise was edited.
+
+| Required Sprint metric | Actual evidence this task | Remaining status |
+| --- | --- | --- |
+| Exactly 1 active WebSocket across 10 messages in the same room | 10 approved App/tool sends retain exactly 1 active mock Pusher client; no extra clients during those sends; publisher mock emits 10 distinct messages | Real socket count/ID and live delivery Not Verified |
+| Interactive approval for agent-initiated messages | App/tool Approve and Cancel/missing-capability cases pass with explicit dialog/client mocks | Native agent/client and actual human approval Not Verified |
+| WCAG 2.2 and polite announcements | App integration asserts aria-live=polite; existing keyboard tests pass; prior styling-task measurements remain recorded above | Screen-reader behavior and full WCAG conformance Not Verified |
+
+**Verified Manual Fix / Status:** No production fix was needed in this task. Tests and documentation are agent-authored; student manual verification is **Not Verified**. No Computer Use, Chrome DevTools operation or browser automation was performed for this Sprint task. Prior browser observations in this document remain historical evidence from earlier tasks, not new Sprint results.
+
+README now gives configuration/run instructions and a user-operated checklist for one real Pusher socket across exactly 10 messages, native agent approval/cancellation, cleanup and accessibility. It explicitly explains that the current WebMCP draft has no requestUserInteraction capability: a client without the historically proposed execution-client method must cancel. Neither injected browser APIs nor direct console callbacks count as native human-in-the-loop verification. The live metrics cannot honestly be marked verified until the environment and actual observations are available.
