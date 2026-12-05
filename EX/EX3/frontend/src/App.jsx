@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup } from 'firebase/auth';
 import { auth, firebaseSetupError } from './firebase.js';
 import { ChatRoom } from './components/ChatRoom.jsx';
+import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
+import { evidenceClips } from './data/evidenceClips.js';
 
 export default function App() {
+  const evidenceStatus = useEvidenceMcp(evidenceClips);
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(Boolean(auth));
   const [pending, setPending] = useState(false);
@@ -55,6 +58,10 @@ export default function App() {
       {firebaseSetupError && <p className="setup-note" role="status">Firebase setup required. {firebaseSetupError}</p>}
       {checking && <p role="status">Checking sign-in…</p>}
       {error && <p role="alert">{error}</p>}
+      <p>Evidence search uses illustrative teaching data only. {evidenceStatus === 'registered'
+        ? 'Read-only search is available to browser agents.'
+        : evidenceStatus === 'error' ? 'Read-only search could not be registered.'
+          : evidenceStatus === 'unsupported' ? 'Read-only search is unavailable in this browser.' : 'Preparing read-only search…'}</p>
       <ChatRoom key={user?.uid || 'signed-out'} user={user} />
     </main>
   );

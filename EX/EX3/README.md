@@ -1,6 +1,6 @@
-# Lab 5 EX3 — preparation baseline
+# Lab 5 EX3
 
-Independent React + Vite frontend and Express 5/Mongoose 8 backend, reused from EX2 commit 9df0dec. Firebase Modular authentication, useRealtimeRoom, messaging API, MongoDB Change Stream publishing and their tests are copied locally. EX3 does not import runtime files or node_modules from another exercise. WebMCP is not implemented yet; planned work is in TASK_DECOMPOSITION.md.
+Independent React + Vite frontend and Express 5/Mongoose 8 backend, reused from EX2 commit 9df0dec. Firebase Modular authentication, useRealtimeRoom, messaging API, MongoDB Change Stream publishing and their tests are copied locally. EX3 does not import runtime files or node_modules from another exercise. Exercise 3.1 adds a read-only WebMCP evidence search tool. Exercise 3.2 and Sprint 3 remain pending in TASK_DECOMPOSITION.md.
 
 ## Install and run
 
@@ -65,7 +65,28 @@ Do not reinitialize an existing Replica Set. If MongoDB authentication is enable
 - useRealtimeRoom keeps connection dependencies [roomId], uses the latest callback and cleans up bindings/subscription/connection. History, POST responses and events merge by _id; JSX uses stable IDs.
 - The EX2-reviewed fix is included: a cursor close during driver resumption is not treated as a fatal error. Terminal stream errors and trigger rejection still stop the backend. Live recovery is not inferred from mock tests.
 
-## Checks and limitations
+## Exercise 3.1 — read-only evidence search
+
+App mounts frontend/src/hooks/useEvidenceMcp.js once. The tool searchEvidenceClips accepts `{ "player": "Himass" }` or `{ "player": "TanVuu" }`. It reads the current client-side fixtures from data/evidenceClips.js and returns `{ illustrative: true, clips: [...] }`. Each player has illustrative FPS telemetry and handcam metadata. These are teaching fixtures, not actual clips, real measurements or evidence about the players. Unknown players return an empty list. Names use trimmed, case-insensitive exact matching; invalid/blank input returns a structured error.
+
+### API difference from the slide
+
+The [current WebMCP draft](https://webmachinelearning.github.io/webmcp/) and [Chrome guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/webmcp/agentic-javascript-tools) differ from the supplied sample:
+
+| Slide | Implemented current API |
+| --- | --- |
+| navigator.modelContext | document.modelContext |
+| parameters | inputSchema |
+| top-level readOnlyHint | annotations: { readOnlyHint: true } |
+| unregisterTool(name) | registerTool(tool, { signal }), then controller.abort() on unmount |
+
+The hook detects document.modelContext.registerTool before use. It catches registration rejection/throws, aborts its own registration on cleanup, and observes execution cancellation. A ref supplies current data without re-registering on rerenders. Query execution does not write React state/storage or issue HTTP requests, and returns copies so callers cannot mutate the source. No API polyfill, global API replacement or legacy navigator shim is installed. readOnlyHint is metadata; the implementation itself enforces read-only behavior.
+
+If the browser lacks the current API, the application shows an unavailable message and chat remains usable subject to its normal configuration. No experimental flags or origin-trial settings are changed by this project. In a browser with native current API support, open EX3 and inspect the registered tool with its browser agent/DevTools. Invoke searchEvidenceClips for each player, inspect illustrative results and unmount/navigate away to check removal. Where native getTools()/executeTool() are available, they may be used for manual inspection. Do not inject a replacement API and report that as native support.
+
+Exercise 3.1 checks passed 23 frontend tests and build (34 modules) on December 5, 2026. Seven new hook/query tests use an explicitly mocked registration API. They cover schema/annotations, unsupported/null/incomplete APIs, input validation, current data, read-only results, execution cancellation, registration failures, cleanup and StrictMode. Chrome 138 was inspected on the actual EX3 page: neither document.modelContext nor navigator.modelContext exists; the unavailable message appeared and the chat UI remained present without horizontal overflow. Native registration, browser-agent invocation and native unregistration are **Not Verified** on a supporting browser. No backend files or dependencies were changed for Exercise 3.1.
+
+## General checks and limitations
 
 ```sh
 npm test
@@ -78,4 +99,4 @@ Backend tests require MongoDB Local plus MONGODB_URI from backend/.env or the en
 
 Preparation checks run in EX3 on December 5, 2026 passed npm ci (0 reported vulnerabilities), 16 frontend tests, 15 backend tests, build and backend syntax checks. The API tests asserted database lab05_ex3 and cleaned up only their own fixture IDs. A read-only topology check returned database lab05_ex3, setName null and isWritablePrimary true. The current MongoDB is still standalone; its configuration was not changed.
 
-Live Firebase/Pusher/Change Stream delivery, WebMCP, consent interactions, the Sprint 3 one-WebSocket/10-message metric and full WCAG verification are Not Verified. See AI_FAILURE_AUDIT.md for evidence boundaries. No inherited EX2 verification result is claimed as a new EX3 result.
+Live Firebase/Pusher/Change Stream delivery, native WebMCP invocation, consent interactions, the Sprint 3 one-WebSocket/10-message metric and full WCAG verification are Not Verified. See AI_FAILURE_AUDIT.md for evidence boundaries. No inherited EX2 verification result is claimed as a new EX3 result.

@@ -1,6 +1,6 @@
 # EX3 Task Decomposition
 
-## Preparation — current task
+## Preparation — completed
 
 - Reuse the reviewed EX2 Firebase Modular sign-in, room hook, messaging UI/API, Message model and Change Stream publisher as local EX3 files.
 - Keep dependencies, lockfile, tests and environment templates inside EX3. Use lab05_ex3 and backend port 3003; no EX2 runtime imports or credentials are copied.
@@ -8,12 +8,12 @@
 
 Preparation completed with 16 frontend tests, 15 backend tests, build and syntax checks passing in EX3. Tests use lab05_ex3. Real services remain Not Verified pending credentials and a Replica Set; MongoDB configuration was not changed.
 
-## Exercise 3.1 — read-only evidence tool (pending)
+## Exercise 3.1 — implemented; native browser verification pending
 
-1. Define the evidence clip/player query contract and clearly labeled illustrative data.
-2. Check available navigator.modelContext support against the assigned contract before implementation.
-3. Add useEvidenceMcp with searchEvidenceClips registration, player parameter schema, readOnlyHint:true and current query state.
-4. Guard unsupported browsers and unregister on unmount. Test read-only behavior, lifecycle and StrictMode.
+1. Implemented the player query contract with frozen, clearly illustrative FPS/handcam metadata and copied results.
+2. Checked official API documentation: current WebMCP uses document.modelContext, inputSchema, annotations.readOnlyHint and AbortSignal cleanup instead of the slide's navigator/parameters/unregisterTool syntax. README documents the differences.
+3. Added useEvidenceMcp and mounted searchEvidenceClips in App. Registration is feature-detected and current data comes through a ref without re-registering on rerenders.
+4. Passed seven new hook/query tests (23 total frontend tests) and build. Chrome 138 lacks native WebMCP; unsupported behavior was checked on the real EX3 page. Native registration/invocation/removal remain Not Verified. No fake production API is installed.
 
 ## Exercise 3.2 — consent and discoverability (pending)
 
@@ -30,4 +30,4 @@ Preparation completed with 16 frontend tests, 15 backend tests, build and syntax
 3. Check keyboard interaction, focus, labels and aria-live="polite" against the WCAG 2.2 requirements. Test actual human approval for agent-initiated messages.
 4. Run tests/build, document real service results and update the audit. Live service/agent behavior stays Not Verified until actually checked.
 
-Use Contract → Fail Test → Implement → Refactor for each assigned task. WebMCP tools, consent flows, llms.txt and Sprint 3 verification are not implemented by this preparation task.
+Use Contract → Fail Test → Implement → Refactor for each assigned task. Only the read-only Exercise 3.1 tool is implemented. Consent/write tools, llms.txt, styling/icon migration and Sprint 3 verification remain pending their tasks.
