@@ -4,10 +4,12 @@ import { auth, firebaseSetupError } from './firebase.js';
 import { ChatRoom } from './components/ChatRoom.jsx';
 import { useEvidenceMcp } from './hooks/useEvidenceMcp.js';
 import { evidenceClips } from './data/evidenceClips.js';
+import { useSupportMessageMcp } from './hooks/useSupportMessageMcp.js';
 
 export default function App() {
   const evidenceStatus = useEvidenceMcp(evidenceClips);
   const [user, setUser] = useState(null);
+  useSupportMessageMcp(user);
   const [checking, setChecking] = useState(Boolean(auth));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');

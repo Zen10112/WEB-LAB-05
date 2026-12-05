@@ -11,6 +11,7 @@ export function mergeMessages(current, incoming) {
 
 export async function messageRequest(user, path, options = {}) {
   const token = await user.getIdToken();
+  options.signal?.throwIfAborted();
   const response = await fetch(`/api/v2/messages${path}`, {
     ...options,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

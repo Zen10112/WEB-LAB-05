@@ -2,7 +2,7 @@
 
 ## Preparation scope
 
-The preparation task created an independent EX3 baseline from reviewed EX2 commit 9df0dec. Reused code includes Firebase Modular auth, useRealtimeRoom, the messaging API and Change Stream publisher. Database, package identities, page title, backend logging/port and frontend proxy are scoped to EX3. The later Exercise 3.1 task implements only read-only evidence search; consent/write tools remain pending.
+The preparation task created an independent EX3 baseline from reviewed EX2 commit 9df0dec. Reused code includes Firebase Modular auth, useRealtimeRoom, the messaging API and Change Stream publisher. Database, package identities, page title, backend logging/port and frontend proxy are scoped to EX3. Later tasks add read-only evidence search and a consent-gated sendSupportMessage tool, with native API limitations documented below.
 
 ## Hallucination Tracking
 
@@ -64,3 +64,15 @@ For each real future failure, record Failure ID, Title, Affected File, Original 
 - **Verification Method:** Compare the note with the actual browser tool response, then correct the note to that observed value.
 - **Verification Result:** The note now matches the returned 1883/1883 values. No responsive check at 1440px is claimed for this task.
 - **Status:** Detected & Fixed by the AI agent. Student manual verification is Not Verified.
+
+## Exercise 3.2 — sendSupportMessage task
+
+**Hallucination Tracking:** No new verified AI-generated failure was identified in this task. The total remains one documentation failure (EX3-AI-001), with zero verified production-code failures. The new test suite first failed to resolve the absent useSupportMessageMcp.js module. This intentional TDD baseline is excluded from failure counts. The slide/API mismatch is not relabeled as an AI failure.
+
+**Engineering Analysis:** The [historical WebMCP proposal](https://webmachinelearning.github.io/webmcp/docs/proposal.html) documents requestUserInteraction(callback) on the client passed to execute, rather than the slide's navigator.modelContext.requestUserInteraction({type,prompt}). The [current draft](https://webmachinelearning.github.io/webmcp/) has no requestUserInteraction method. Production code checks the execution client's real capability and cancels if absent. No global method, polyfill or invented equivalent is installed. The test-only capability mock is not native-browser evidence.
+
+Validated room/message primitives are captured before awaiting confirmation. The callback shows those same values in a native confirm dialog. Both a true dialog result and a true interaction result are required. Even a client returning true without invoking the callback cannot bypass approval. Cancellation, interaction rejection and unavailable dialogs return cancellation without token acquisition or messaging requests. Registration/unmount/sign-out/execution signals prevent delayed approval from sending; messageRequest checks the signal after awaiting the token so cancellation during token acquisition also prevents fetch. The existing server middleware continues verifying Firebase ID tokens and deriving sender identity. No backend file, dependency or other exercise was modified.
+
+**Verification Method / Result:** Agent-run npm test passed 33 tests in six frontend files. Ten new tests cover deferred Approve (zero network/token activity before approval, then exactly one POST with reviewed text/room and Firebase Bearer token), Cancel (zero token/fetch), missing/rejected/bypassed confirmation, unavailable dialog, invalid inputs, changed caller arguments, unmount/sign-out, cancellation while acquiring a token, StrictMode cleanup and API error without automatic retry. npm run build passed with 35 modules. Existing evidence search, authentication, chat and room lifecycle tests remained green. No real message was sent by these mock tests. Backend was unchanged; its earlier results were not rerun or presented as fresh results here.
+
+**Verified Manual Fix / Status:** No new failure required a corrective production patch. Implementation and verification are AI-authored/agent-run. Student manual fixes and manual verification are **Not Verified**. Native WebMCP Approve/Cancel, actual requestUserInteraction availability and real Firebase-authenticated persistence remain **Not Verified**. In a current client lacking the interaction capability, the implemented result is cancellation, not a successful send. No llms.txt, new consent framework or Sprint 3 result is claimed.
