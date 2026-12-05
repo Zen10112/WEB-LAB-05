@@ -1,6 +1,6 @@
 # EX2 Task Decomposition
 
-Only scaffold is initialized. Execute assigned tasks in Contract → Fail Test → Implement → Refactor order. Record actual evidence and propose one atomic Conventional Commit per task.
+Scaffold, the minimal General room UI, and Firebase Modular Google popup authentication are implemented. Missing-config behavior is available immediately. Real project sign-in remains Not Verified until configuration is supplied. Execute assigned tasks in Contract → Fail Test → Implement → Refactor order.
 
 ## Exercise 2.1
 
@@ -13,8 +13,8 @@ Only scaffold is initialized. Execute assigned tasks in Contract → Fail Test �
 ## Exercise 2.2
 
 1. Resolve the MongoDB Replica Set prerequisite using README guidance. User configuration is required before live Change Stream tests.
-2. Define a Message schema with validated text, roomId, senderUid, senderName, role, and timestamps true. Confirm field limits and role policy when assigned.
-3. Implement server-side Firebase ID-token verification and message API. Derive trusted sender identity from the verified token. Test missing/invalid tokens and validation failures.
+2. Implemented Message schema with validated text, roomId, senderUid, senderName, role, and timestamps true. Field limits and server-owned role policy are documented in README.
+3. Implemented Firebase Admin ID-token middleware and authenticated GET/POST /api/v2/messages. Sender identity comes from verified claims. HTTP/database tests cover missing/invalid tokens, forged sender fields, room isolation, validation and error handling. Real Firebase verification remains Not Verified pending credentials.
 4. Watch Message inserts with the slide's $match pipeline. Broadcast chat-message to room-${doc.roomId}, including string _id, text, senderName, and createdAt. Handle stream/trigger errors and shutdown cleanup.
 5. Integrate HTTP writes, MongoDB inserts, and Pusher delivery. Test stable identity, duplicates, room isolation, stream recovery, and connection lifetime using actual services when configured.
 
@@ -22,4 +22,4 @@ Only scaffold is initialized. Execute assigned tasks in Contract → Fail Test �
 
 Run relevant tests/build, verify the two exercises together, and record untested services explicitly. Maintain AI_FAILURE_AUDIT.md during development with original broken snippets, cause/impact, corrections, and real verification. Separate agent corrections from student manual checks. Aim for about three genuine examples if available, recording the actual count. Exclude intentional TDD failures and instructor-injected bugs.
 
-Pusher/Firebase dependencies, credentials, schemas, routes, socket connections, and Change Stream implementation await their tasks. The database is lab05_ex2. No MongoDB configuration change is part of this scaffold task.
+Firebase, Firebase Admin, pusher-js, and test tooling are installed. The standalone room hook implements connection dependencies [roomId], latest-callback dispatch, and full cleanup. Six hook tests include 15 mocked messages retaining one client/subscription. Backend message persistence and protected routes are implemented. Actual Pusher WebSocket traffic and Firebase sign-in remain Not Verified. Chat UI/API integration and Change Streams await their tasks. MongoDB configuration has not been changed.
