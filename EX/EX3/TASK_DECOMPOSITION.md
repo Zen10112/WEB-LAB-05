@@ -1,0 +1,33 @@
+# EX3 Task Decomposition
+
+## Preparation — current task
+
+- Reuse the reviewed EX2 Firebase Modular sign-in, room hook, messaging UI/API, Message model and Change Stream publisher as local EX3 files.
+- Keep dependencies, lockfile, tests and environment templates inside EX3. Use lab05_ex3 and backend port 3003; no EX2 runtime imports or credentials are copied.
+- Run inherited tests/build and confirm database isolation. Record real failures during development in AI_FAILURE_AUDIT.md.
+
+Preparation completed with 16 frontend tests, 15 backend tests, build and syntax checks passing in EX3. Tests use lab05_ex3. Real services remain Not Verified pending credentials and a Replica Set; MongoDB configuration was not changed.
+
+## Exercise 3.1 — read-only evidence tool (pending)
+
+1. Define the evidence clip/player query contract and clearly labeled illustrative data.
+2. Check available navigator.modelContext support against the assigned contract before implementation.
+3. Add useEvidenceMcp with searchEvidenceClips registration, player parameter schema, readOnlyHint:true and current query state.
+4. Guard unsupported browsers and unregister on unmount. Test read-only behavior, lifecycle and StrictMode.
+
+## Exercise 3.2 — consent and discoverability (pending)
+
+1. Define sendSupportMessage roomId/message validation and the existing messaging API boundary.
+2. Await human confirmation through requestUserInteraction before any tool-initiated write/network request. Cancellation must perform no write.
+3. Add public/llms.txt describing actual tools/API schemas, applicable rate limits and agent security/prompt-injection policies; do not invent implemented controls.
+4. Review the slide's legacy styling/icon migration when assigned. No styled-components or phosphor-react exists in this inherited baseline; add only the required replacement tooling at that stage.
+5. Test approval, denial, invalid inputs, cleanup and unsupported API behavior without silently bypassing consent.
+
+## Sprint 3 — integrated workspace (pending)
+
+1. Integrate the read-only and consent-gated tools with the reused Firebase/Pusher/Change Stream chat.
+2. Verify exactly one active Pusher application WebSocket across 10 messages in the same room using real Chrome Network WS inspection; distinguish Vite HMR and StrictMode's disposed development connection.
+3. Check keyboard interaction, focus, labels and aria-live="polite" against the WCAG 2.2 requirements. Test actual human approval for agent-initiated messages.
+4. Run tests/build, document real service results and update the audit. Live service/agent behavior stays Not Verified until actually checked.
+
+Use Contract → Fail Test → Implement → Refactor for each assigned task. WebMCP tools, consent flows, llms.txt and Sprint 3 verification are not implemented by this preparation task.
