@@ -55,7 +55,7 @@ export default function App() {
       {firebaseSetupError && <p className="setup-note" role="status">Firebase setup required. {firebaseSetupError}</p>}
       {checking && <p role="status">Checking sign-in…</p>}
       {error && <p role="alert">{error}</p>}
-      <ChatRoom user={user} />
+      <ChatRoom key={user?.uid || 'signed-out'} user={user} />
     </main>
   );
 }

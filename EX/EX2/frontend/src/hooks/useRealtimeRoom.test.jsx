@@ -7,6 +7,7 @@ const sdk = vi.hoisted(() => ({ clients: [] }));
 vi.mock('pusher-js', () => ({
   default: vi.fn(function (key, options) {
     this.key = key;
+    this.connection = { bind: vi.fn(), unbind: vi.fn() };
     this.options = options;
     this.channel = { bind: vi.fn(), unbind_all: vi.fn() };
     this.subscribe = vi.fn(() => this.channel);

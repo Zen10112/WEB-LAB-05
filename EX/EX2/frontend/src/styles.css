@@ -77,7 +77,14 @@ button:focus-visible, textarea:focus-visible {
   padding: 1rem;
   margin-bottom: 1rem;
   background: #f4f6f8;
+  max-height: 50dvh;
+  overflow-y: auto;
 }
+
+.message-list ul { list-style: none; margin: 0; padding: 0; }
+.message-list li { padding-block: 0.75rem; border-bottom: 1px solid #c3cbd5; }
+.message-list li p { margin-block: 0.25rem; white-space: pre-wrap; }
+.message-list time { font-size: 0.875rem; color: #506071; }
 
 label {
   display: block;

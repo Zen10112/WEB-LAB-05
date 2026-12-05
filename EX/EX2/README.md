@@ -1,118 +1,77 @@
-# Lab 5 EX2
+# Lab 5 EX2 — Realtime room chat
 
-Independent npm workspaces for React + Vite frontend and Express 5/Mongoose 8 backend. The frontend has Firebase Modular Google sign-in, a minimal General room chat shell, and a tested standalone Pusher lifecycle hook. The backend now provides authenticated message reads/writes. UI/API integration and Change Stream broadcasts remain pending.
+React + Vite, Firebase Modular authentication, Express 5, Mongoose 8 and Pusher Channels. Work only from `EX/EX2`. Use Node.js 22.12+ and MongoDB Local.
 
-## Setup and run
+## Install and configure
 
-Use Node.js 22.12+ and npm. From EX/EX2, run npm ci. Copy backend/.env.example to backend/.env and complete the server configuration below. In separate terminals run npm run dev:frontend and npm run dev:backend. Vite prints its frontend URL. The backend uses http://127.0.0.1:3002. MONGODB_URI is required and the connection is scoped to lab05_ex2.
+Run `npm ci`. Copy `frontend/.env.example` to `frontend/.env` and `backend/.env.example` to `backend/.env`. Fill the values below and restart both processes after edits. Local `.env` files are ignored by Git.
 
-Run npm test, npm run test:backend, npm run build, and npm run check:backend for checks. Backend tests require MongoDB Local and MONGODB_URI from backend/.env or the environment. They use unique test rooms, create temporary messages, and delete only the document IDs created by that run. The authentication UI can run with npm run dev:frontend alone.
-
-## Server authentication and messaging API
-
-Use a Firebase service account from the same project as the frontend. In Firebase Console → Project settings → Service accounts, generate/download the Admin SDK private key and copy these JSON properties into backend/.env. Keep the downloaded key outside the repository.
-
-| Server environment variable | Service account property |
+| File | Required configuration |
 | --- | --- |
-| FIREBASE_PROJECT_ID | project_id |
-| FIREBASE_CLIENT_EMAIL | client_email |
-| FIREBASE_PRIVATE_KEY | private_key, quoted with literal \\n escapes |
-| MONGODB_URI | mongodb://127.0.0.1:27017/lab05_ex2 |
+| frontend/.env | VITE_FIREBASE_API_KEY, VITE_FIREBASE_AUTH_DOMAIN, VITE_FIREBASE_PROJECT_ID, VITE_FIREBASE_APP_ID from the Firebase Web app configuration |
+| frontend/.env | VITE_PUSHER_KEY, VITE_PUSHER_CLUSTER from the Pusher Channels app |
+| backend/.env | FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY from that Firebase project's service-account JSON |
+| backend/.env | PUSHER_APP_ID, PUSHER_KEY, PUSHER_SECRET, PUSHER_CLUSTER from the same Pusher Channels app |
+| backend/.env | MONGODB_URI=mongodb://localhost:27017/lab05_ex2?replicaSet=rs0 and PORT=3002 |
 
-The server converts literal newline escapes in the private key. Restart it after changing configuration. These credentials must stay server-only. No emulator or development authentication bypass is provided. Missing/invalid Admin configuration fails closed with 503. [Firebase Admin setup](https://firebase.google.com/docs/admin/setup)
+In Firebase Console, register a Web app, enable Google under Authentication → Sign-in method, and authorize the hostname used by Vite (localhost or 127.0.0.1). Under Project settings → Service accounts, download an Admin SDK key. Keep its JSON outside the repository; copy project_id/client_email/private_key into the server variables. Quote FIREBASE_PRIVATE_KEY and keep its literal `\n` escapes; the server converts them to newlines. Admin/Pusher secrets stay in backend configuration. VITE values are browser-visible. See [Firebase sign-in](https://firebase.google.com/docs/auth/web/google-signin) and [Admin setup](https://firebase.google.com/docs/admin/setup).
 
-Both routes require `Authorization: Bearer <Firebase ID token>`. Obtain an ID token after actual Firebase sign-in with `await user.getIdToken()`. The Admin SDK verifies it server-side; do not send a Google OAuth access token or a Firebase custom token. Missing/invalid/expired ID tokens return 401; authentication service failures return 503. [Firebase ID-token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens)
+## MongoDB Replica Set — user-operated setup
 
-| Method and path | Request | Response |
-| --- | --- | --- |
-| GET /api/v2/messages?roomId=general | Valid roomId query | 200 array ordered by createdAt and _id; empty room returns [] |
-| POST /api/v2/messages | JSON with roomId and text | 201 persisted message with _id and timestamps |
+The current local MongoDB was checked on December 5, 2026 and is standalone (`setName: null`). The realtime server refuses to start without a Replica Set. No MongoDB configuration was changed by the agent.
 
-All message fields are required. Text is trimmed and limited to 1–2000 characters. roomId contains 1–64 letters, digits, underscores or hyphens. senderUid is limited to 128 characters, senderName to 256. The server derives senderUid from decoded uid, senderName from decoded name (falling back to uid), and role from a verified custom claim in user/moderator/admin, falling back to user. Client-supplied sender identity, role, timestamps and _id are ignored. No role-management endpoint is added. These are shared lab rooms available to authenticated users; no private-room membership policy is implemented.
-
-Malformed fields/JSON return 400, bodies above 16KB return 413, and database failures return a generic 500. No credential details are returned. Mongoose timestamps are enabled. Change Streams are not needed for these HTTP APIs and have not been started.
-
-Agent verification on December 5, 2026 initially encountered a sandbox localhost timeout. Running the same suite with local-network permission passed against the real lab05_ex2 MongoDB. Firebase verification outcomes in HTTP tests are mocked; a separate test exercises the actual missing-credential path. Real signed ID-token acceptance and end-to-end Firebase authentication remain **Not Verified** until service-account configuration and a real client token are supplied. Student manual verification remains **Not Verified**.
-
-## Firebase configuration
-
-No Firebase configuration was present when this task started. Google is the selected sign-in provider, using signInWithPopup. The installed Firebase SDK is 12.19.0, satisfying the v10+ requirement. Code imports initializeApp/getApps/getApp from firebase/app and getAuth/onAuthStateChanged/GoogleAuthProvider/signInWithPopup from firebase/auth.
-
-1. In Firebase Console, open your project and register a Web app under Project settings → General → Your apps.
-2. Copy frontend/.env.example to frontend/.env. Fill the following values from that Web app's firebaseConfig.
-
-| Environment variable | firebaseConfig property |
-| --- | --- |
-| VITE_FIREBASE_API_KEY | apiKey |
-| VITE_FIREBASE_AUTH_DOMAIN | authDomain |
-| VITE_FIREBASE_PROJECT_ID | projectId |
-| VITE_FIREBASE_APP_ID | appId |
-| VITE_FIREBASE_STORAGE_BUCKET | storageBucket, optional for this task |
-| VITE_FIREBASE_MESSAGING_SENDER_ID | messagingSenderId, optional for this task |
-
-3. In Authentication → Sign-in method, enable Google and choose the support email when prompted.
-4. In Authentication → Settings → Authorized domains, add the local hostname you use, such as localhost and 127.0.0.1. Confirm them explicitly for your project.
-5. Restart Vite after saving frontend/.env. Open the frontend, click Sign in with Google, and complete the popup. The signed-in user's display name or email appears after the auth-state callback.
-
-These VITE variables are browser-visible Web app configuration. Server/Admin credentials belong in backend-only configuration. The local .env file is Git-ignored. Missing required values disable sign-in and show their names in the UI. Invalid SDK initialization shows a setup message. [Firebase Google sign-in guide](https://firebase.google.com/docs/auth/web/google-signin)
-
-## Current chat UI and verification
-
-The General room has an empty conversation area, a labeled message composer, and a Send button. Message delivery is visibly pending and the composer stays disabled until its later realtime/API task. Auth state uses an unsubscribed-on-cleanup listener. Popup failures/cancellation are displayed and the sign-in control is disabled while pending. No message or successful login is fabricated.
-
-Agent checks on December 5, 2026 passed 6 tests and the build. Before implementation, the properly installed test runner failed against the missing Firebase module and missing sign-in UI. Tests then verified missing/provided config with SDK mocks, signed-out state, popup success/cancellation, and auth-listener cleanup. Chrome checked the real unconfigured page at 375 × 812 and 1440 × 900, with no horizontal overflow, disabled setup-state controls, and 44px button heights.
-
-Real Google popup sign-in, Firebase session persistence, and signed-in rendering against a real project remain **Not Verified** because project configuration has not been supplied. Test success uses controlled SDK mocks. Pusher, message persistence, and student manual verification remain Not Verified.
-
-The SDK's initial transitive gRPC dependency produced four high-severity npm audit findings. The EX2 root override selects a patched same-major @grpc/grpc-js version. The installed version is 1.14.7 and npm reported 0 vulnerabilities after the update. Firebase remains v12. No compatibility namespace is imported by application code.
-
-## Pusher room lifecycle
-
-frontend/src/hooks/useRealtimeRoom.js exports useRealtimeRoom(roomId, onMessage). Add the Pusher Channels app's public key and cluster to frontend/.env as VITE_PUSHER_KEY and VITE_PUSHER_CLUSTER, then restart Vite. An empty room or missing client configuration creates no connection.
-
-The hook subscribes to room-${roomId} and binds chat-message. Its connection effect dependencies are exactly [roomId]. A separate layout effect updates the callback ref after commits, so callback identity and message-driven renders do not replace the connection. Cleanup sets the handler inactive, calls channel.unbind_all(), client.unsubscribe(channelName), and client.disconnect(). Queued events from an old room are ignored after cleanup.
-
-This task adds the reusable hook and tests. The existing chat UI still awaits message/API integration. There is no custom polling or reconnect loop. Pusher's built-in transport lifecycle remains managed by its SDK.
-
-Before implementation, the hook test suite failed to resolve the missing module while 6 existing auth tests passed. After implementation, npm test passed all 12 tests and npm run build passed. The 6 hook cases verify channel/event/config, current callback without reconnection, 15 messages with state rerenders on one mocked client/subscription, room switching, queued-event suppression, cleanup, StrictMode, and absent configuration.
-
-The 15-message result uses a controlled Pusher mock. A live WebSocket connection and real Pusher delivery are **Not Verified**. For later live verification, use a configured client and inspect the application socket in browser Network tools while publishing 15 chat-message events to the same room. Record real connection IDs/counts and cleanup on room change/unmount. StrictMode may create and dispose an initial development-only connection before the active one.
-
-## MongoDB Change Streams prerequisite
-
-Read-only inspection on December 5, 2026 returned setName null, isWritablePrimary true, and no mongos marker. The current local deployment is standalone. Change Streams require a Replica Set or sharded deployment. The scaffold can connect now, while live streaming requires Replica Set configuration. [MongoDB standalone conversion guide](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/)
-
-### User-operated local Replica Set setup
-
-The following steps describe changes for the user to perform. They were not executed by the agent.
-
-1. Identify the active MongoDB service/process and its actual configuration file. For a Windows service, inspect its executable path with Get-CimInstance Win32_Service in an elevated PowerShell session. Use the --config path shown there. The exact configuration path has not been verified here.
-2. Back up the current data/configuration and stop the MongoDB instance normally. Keep the existing storage.dbPath, port, bind settings, and security settings. If authentication is enabled, follow the official guide's internal member-authentication requirements.
-3. Add or merge the following into the existing configuration file. A single-member rs0 is sufficient for this local lab.
+1. Locate the active MongoDB service's actual `--config` file. Inspect the service executable path using Windows Services or elevated PowerShell `Get-CimInstance Win32_Service`. Back up configuration/data and stop the existing instance normally. Preserve dbPath, port, bind and security settings. If authentication is enabled, follow the official internal-member authentication instructions.
+2. Merge this into its configuration, then restart the same instance.
 
 ```yaml
 replication:
   replSetName: rs0
 ```
 
-4. Restart the same instance with that configuration. Connect mongosh to mongodb://localhost:27017/?directConnection=true, then initialize the set once.
+3. Connect mongosh to `mongodb://localhost:27017/?directConnection=true`. Initialize once if this is a new Replica Set.
 
 ```js
 rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'localhost:27017' }] })
 ```
 
-5. Inspect rs.status() and db.hello(). Wait for setName rs0 and isWritablePrimary true. Once initialized, use the Replica Set URI in backend/.env.
+4. Check `rs.status()` and `db.hello()`. Wait for setName rs0 and isWritablePrimary true. Use the Replica Set MONGODB_URI above, scoped to lab05_ex2. These steps require user action; they have not been performed here. [MongoDB conversion guide](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/)
 
-```text
-MONGODB_URI=mongodb://localhost:27017/lab05_ex2?replicaSet=rs0
+## Run and test
+
+In separate terminals, from EX/EX2:
+
+```sh
+npm run dev:backend
+npm run dev:frontend
 ```
 
-6. Recheck the live streaming prerequisite before implementing Exercise 2.2. A later real insert/delivery test must verify the complete pipeline. This guide supplies no Change Stream delivery result.
+Open the Vite URL and sign in with Google. The frontend proxies `/api` to `http://127.0.0.1:3002`; if PORT changes, update the Vite proxy target too. After the General room subscription succeeds, history loads and Send becomes available. Messages are user-entered text; no real-world evidence is fabricated.
 
-The active MongoDB configuration, Replica Set initialization, and service restart remain user-operated steps. The agent performed read-only checks only.
+```sh
+npm test
+npm run test:backend
+npm run check:backend
+npm run build
+```
 
-## Initialization checks
+Backend tests require reachable MongoDB and MONGODB_URI from backend/.env or the environment. They use unique test rooms and delete only their own created document IDs. They can run on standalone MongoDB because Change Stream tests use event mocks. A production deployment is outside this lab's scope; the Vite development proxy is not bundled into the build.
 
-Agent checks on December 5, 2026 passed npm install, npm run build, and npm run check:backend. Installed major versions are Express 5 and Mongoose 8. No dependency audit vulnerabilities were reported.
+## Contracts and architecture
 
-The connection to lab05_ex2 succeeded. A read-only $changeStream aggregation was rejected with code 40573 and the actual message `The $changeStream stage is only supported on replica sets or mongos`. This confirms the current prerequisite gap. No message was inserted. Authentication, Pusher delivery, persistent connection behavior, and real Change Stream delivery remain Not Verified.
+- `GET /api/v2/messages?roomId=general` returns chronological history. `POST /api/v2/messages` accepts `{ roomId, text }` and returns the persisted message. Both require a Firebase Bearer ID token, obtained with `user.getIdToken()` and verified by Firebase Admin. Missing/invalid tokens return 401, unavailable authentication 503, malformed fields/JSON 400, bodies above 16KB 413, database errors a generic 500. [ID-token verification](https://firebase.google.com/docs/auth/admin/verify-id-tokens)
+- Message has required text (trimmed, 1–2000 characters), roomId (1–64 letters/digits/underscores/hyphens), senderUid (max 128), senderName (max 256), role and timestamps. Identity comes from verified token claims; senderName falls back to uid. Allowed token roles are user/moderator/admin, default user. Client identity/role/timestamps are ignored. There is no role-management API.
+- `backend/server/changeStream.js` uses `Message.watch([{ $match: { operationType: 'insert' } }])`. Only this worker publishes `chat-message` to `room-${doc.roomId}`, carrying string `_id`, text, senderName and createdAt. The POST route never broadcasts.
+- Run one backend process for this lab. Its serial publisher suppresses repeats of the last 1000 document IDs in memory. This is not a durable exactly-once guarantee across restarts/multiple servers. Driver-managed stream resumption handles eligible interruptions; terminal stream errors, unexpected closure or failed Pusher triggers log an error and stop the server. Fix the service configuration/network and restart. Persisted history remains available after recovery; no automatic send retry risks duplicate database inserts. Shutdown closes the stream and MongoDB connection.
+- The hook connection effect has exactly `[roomId]`; a callback ref prevents stale handlers. Cleanup unbinds, unsubscribes and disconnects. It reports subscription/network status using the SDK, without polling or a custom reconnect loop.
+- History loads after subscription and refreshes on SDK re-subscription. History, POST responses and live events merge by `_id`, and JSX uses `key={message._id}`. Duplicate delivery produces one row. Requests abort on cleanup and failed sends retain the draft. Firebase UID changes remount the room to clear the previous session's messages.
+- Channel names follow the slide's public-channel contract. The lab has shared rooms and no private-room membership authorization.
+
+## Actual verification
+
+On December 5, 2026, 16 frontend tests and 15 backend tests passed; build and backend syntax checks passed. API tests used real MongoDB lab05_ex2 with mocked token verification. Change Stream/Pusher tests used mocks and checked the insert pipeline, exact payload, duplicate suppression, cleanup and fatal errors. The integrated chat test sent 15 messages through mocked HTTP/Pusher, received duplicate POST/event deliveries, and rendered 15 rows with one client/subscription. Existing hook tests also checked 15 state updates on one client and StrictMode cleanup.
+
+The real local topology check returned `setName: null`. Starting the realtime backend exited with `MongoDB Replica Set is required for Change Streams. Follow README setup.` No Firebase/Pusher `.env` credentials were present. Live Firebase authentication, real insert-to-Pusher delivery, and **one real WebSocket across 15 messages remain Not Verified**. Student manual verification is Not Verified. Passing mocks do not prove these live metrics.
+
+## Live Defense — pending real verification
+
+After configuring the services, open two signed-in tabs in General room. In browser Network tools, filter WebSocket requests to Pusher (exclude Vite HMR). Wait for subscription success and clear stale entries; StrictMode can create and dispose an initial development connection. Record the active Pusher socket/connection ID. Send 15 uniquely labeled messages from one tab. Verify 15 distinct MongoDB message IDs, one row per ID in each tab, 15 chat-message deliveries in the receiving socket, and no additional active Pusher connection in either tab while the room stays unchanged. Check server logs for stream/trigger errors. Unmount/close a tab and check its socket closes. Reload to verify persisted history and stable IDs. Record actual observations; do not mark this checklist complete based on the automated mocks.
