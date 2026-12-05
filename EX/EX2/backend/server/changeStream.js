@@ -37,6 +37,6 @@ export function startMessageStream(pusher, onError) {
     }).catch(fail);
   });
   messageStream.on('error', fail);
-  messageStream.on('close', () => fail(new Error('Message Change Stream closed unexpectedly')));
+  // Cursor close can be part of driver-managed resumption; terminal errors use 'error'.
   return stop;
 }
