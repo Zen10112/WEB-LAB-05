@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { fetchReels } from './api/reels.js';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { endorseReel, fetchReels, getOrCreateVoterHash } from './api/reels.js';
 import { FilterBar } from './components/FilterBar.jsx';
 import { ReelsFeed } from './components/ReelsFeed.jsx';
 
@@ -11,6 +11,9 @@ export default function App() {
   const [tournamentStage, setTournamentStage] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [endorsedIds, setEndorsedIds] = useState(() => new Set());
+  const [pendingIds, setPendingIds] = useState(() => new Set());
+  const [endorseMessages, setEndorseMessages] = useState({});
 
   useEffect(() => {
     const controller = new AbortController();
@@ -55,6 +58,69 @@ export default function App() {
     [reels, playerTag, tournamentStage],
   );
 
+  const handleEndorse = useCallback(
+    async (reelId) => {
+      if (pendingIds.has(reelId)) return;
+
+      setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.add(reelId);
+        return next;
+      });
+      setEndorseMessages((prev) => ({ ...prev, [reelId]: '' }));
+
+      try {
+        const voterHash = getOrCreateVoterHash();
+        const result = await endorseReel(reelId, voterHash);
+
+        if (result.duplicate) {
+          setEndorsedIds((prev) => {
+            const next = new Set(prev);
+            next.add(reelId);
+            return next;
+          });
+          setEndorseMessages((prev) => ({
+            ...prev,
+            [reelId]: 'Already endorsed (HTTP 409)',
+          }));
+          return;
+        }
+
+        if (result.reel) {
+          setReels((prev) =>
+            prev.map((item) =>
+              item._id === reelId
+                ? { ...item, endorsements: result.reel.endorsements }
+                : item,
+            ),
+          );
+        }
+
+        setEndorsedIds((prev) => {
+          const next = new Set(prev);
+          next.add(reelId);
+          return next;
+        });
+        setEndorseMessages((prev) => ({
+          ...prev,
+          [reelId]: 'Endorsement signed',
+        }));
+      } catch (err) {
+        setEndorseMessages((prev) => ({
+          ...prev,
+          [reelId]: err?.message || 'Endorse request failed',
+        }));
+      } finally {
+        setPendingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(reelId);
+          return next;
+        });
+      }
+    },
+    [pendingIds],
+  );
+
   return (
     <main className="app-shell">
       <FilterBar
@@ -83,7 +149,15 @@ export default function App() {
         </p>
       ) : null}
 
-      {filteredReels.length > 0 ? <ReelsFeed reels={filteredReels} /> : null}
+      {filteredReels.length > 0 ? (
+        <ReelsFeed
+          reels={filteredReels}
+          onEndorse={handleEndorse}
+          endorsedIds={endorsedIds}
+          pendingIds={pendingIds}
+          endorseMessages={endorseMessages}
+        />
+      ) : null}
     </main>
   );
 }

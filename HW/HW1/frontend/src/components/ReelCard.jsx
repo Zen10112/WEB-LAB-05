@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-export function ReelCard({ reel }) {
+export function ReelCard({
+  reel,
+  onEndorse,
+  isEndorsed = false,
+  isEndorsing = false,
+  endorseMessage = '',
+}) {
   const containerRef = useRef(null);
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -132,6 +138,20 @@ export function ReelCard({ reel }) {
           <div className="reel-controls">
             <button
               type="button"
+              className="reel-control-btn reel-control-btn--endorse"
+              aria-pressed={isEndorsed}
+              aria-label={`Endorse reel ${reel.title}`}
+              disabled={isEndorsing}
+              onClick={() => onEndorse?.(reel._id)}
+            >
+              {isEndorsing
+                ? 'Signing...'
+                : isEndorsed
+                  ? `Signed (${reel.endorsements ?? 0})`
+                  : `Endorse (${reel.endorsements ?? 0})`}
+            </button>
+            <button
+              type="button"
               className="reel-control-btn"
               aria-pressed={isPlaying}
               aria-label="Toggle reel playback"
@@ -148,6 +168,11 @@ export function ReelCard({ reel }) {
             >
               {muted ? 'Muted' : 'Sound'}
             </button>
+            {endorseMessage ? (
+              <p className="endorse-feedback" role="status" aria-live="polite">
+                {endorseMessage}
+              </p>
+            ) : null}
           </div>
         </div>
       </div>

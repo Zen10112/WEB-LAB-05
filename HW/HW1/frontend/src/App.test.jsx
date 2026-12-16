@@ -146,4 +146,63 @@ describe('HW1 Zero-Effect Derived Filtering & AbortController', () => {
     unmount();
     expect(signals[2].aborted).toBe(true);
   });
+
+  it('sends PATCH /api/v2/reels/:id/endorse, syncs count from backend, and handles HTTP 409', async () => {
+    const fetchMock = vi.fn().mockImplementation((url, options = {}) => {
+      if (!options.method || options.method === 'GET') {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => [apiReels[0], apiReels[1]],
+        });
+      }
+
+      if (options.method === 'PATCH' && url === `/api/v2/reels/${apiReels[0]._id}/endorse`) {
+        const body = JSON.parse(options.body);
+        expect(typeof body.voterHash).toBe('string');
+        expect(body.voterHash.length).toBeGreaterThan(0);
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ ...apiReels[0], endorsements: 13 }),
+        });
+      }
+
+      if (options.method === 'PATCH' && url === `/api/v2/reels/${apiReels[1]._id}/endorse`) {
+        return Promise.resolve({
+          ok: false,
+          status: 409,
+          json: async () => ({ error: 'Duplicate appeal signature' }),
+        });
+      }
+
+      return Promise.reject(new Error(`Unexpected request: ${options.method} ${url}`));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getAllByRole('article')).toHaveLength(2);
+    });
+
+    const endorseButtons = screen.getAllByRole('button', { name: /endorse reel/i });
+    expect(endorseButtons).toHaveLength(2);
+    expect(endorseButtons[0].getAttribute('aria-pressed')).toBe('false');
+
+    // 1. Successful endorse -> count syncs to 13 and aria-pressed becomes true
+    fireEvent.click(endorseButtons[0]);
+    await waitFor(() => {
+      expect(endorseButtons[0].getAttribute('aria-pressed')).toBe('true');
+      expect(endorseButtons[0].textContent).toContain('13');
+    });
+
+    // 2. Duplicate vote (HTTP 409) -> marks endorsed, preserves count (8), shows feedback
+    fireEvent.click(endorseButtons[1]);
+    await waitFor(() => {
+      expect(endorseButtons[1].getAttribute('aria-pressed')).toBe('true');
+      expect(endorseButtons[1].textContent).toContain('8');
+      expect(screen.getByText(/already endorsed/i)).toBeTruthy();
+    });
+  });
 });
