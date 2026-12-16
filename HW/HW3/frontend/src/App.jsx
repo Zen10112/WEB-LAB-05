@@ -1,18 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
 import { useRealtimeRoom } from './hooks/useRealtimeRoom.js';
+import { fetchRoomMessages, sendRoomMessage } from './api/messages.js';
 import {
   isFirebaseConfigured,
   signInWithGoogle,
   signOutUser,
   subscribeAuthState,
 } from './lib/firebase.js';
+import { RoomDrawer } from './components/RoomDrawer.jsx';
+import { ChatPane } from './components/ChatPane.jsx';
+import './styles/Chat.css';
 
 export default function App() {
-  const { activeRoom, rooms, user } = useAppState();
+  const { activeRoom, user, drawerOpen } = useAppState();
   const dispatch = useAppDispatch();
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [authError, setAuthError] = useState('');
-  const currentRoom = rooms.find((room) => room.id === activeRoom) || rooms[0];
   const firebaseReady = isFirebaseConfigured();
 
   useRealtimeRoom(activeRoom);
@@ -35,63 +40,92 @@ export default function App() {
     });
   }, [dispatch]);
 
-  async function handleGoogleSignIn() {
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setLoadError('');
+
+    fetchRoomMessages(activeRoom, { signal: controller.signal })
+      .then((messages) => {
+        if (!controller.signal.aborted) {
+          dispatch({
+            type: 'SET_ROOM_MESSAGES',
+            payload: { roomId: activeRoom, messages },
+          });
+          setLoading(false);
+        }
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError' || controller.signal.aborted) return;
+        setLoadError(err?.message || 'Unable to load room messages');
+        setLoading(false);
+      });
+
+    return () => {
+      controller.abort();
+    };
+  }, [activeRoom, dispatch]);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        dispatch({ type: 'TOGGLE_DRAWER', payload: false });
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen, dispatch]);
+
+  const handleGoogleSignIn = useCallback(async () => {
     setAuthError('');
     try {
       await signInWithGoogle();
     } catch (err) {
       setAuthError(err?.message || 'Google sign-in failed');
     }
-  }
+  }, []);
 
-  async function handleSignOut() {
+  const handleSignOut = useCallback(async () => {
     setAuthError('');
     await signOutUser();
-  }
+  }, []);
+
+  const handleSendMessage = useCallback(
+    async (text) => {
+      if (!user) {
+        throw new Error('Sign in required to send messages');
+      }
+      const token = await user.getIdToken();
+      const created = await sendRoomMessage(activeRoom, text, token);
+      dispatch({ type: 'APPEND_MESSAGE', payload: created });
+    },
+    [activeRoom, dispatch, user],
+  );
 
   return (
-    <main className="hw3-init">
-      <header>
-        <h1>HW3 — Multi-Room Real-Time Chat</h1>
-        <div>
-          {user ? (
-            <>
-              <span>Signed in as {user.name}</span>{' '}
-              <button type="button" onClick={handleSignOut}>
-                Sign out
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              disabled={!firebaseReady}
-              onClick={handleGoogleSignIn}
-            >
-              {firebaseReady
-                ? 'Sign in with Google'
-                : 'Configure VITE_FIREBASE_* to sign in'}
-            </button>
-          )}
-        </div>
-        {authError ? <p role="alert">{authError}</p> : null}
-      </header>
-
-      <nav aria-label="Chat rooms">
-        {rooms.map((room) => (
-          <button
-            key={room.id}
-            type="button"
-            aria-pressed={room.id === activeRoom}
-            onClick={() => dispatch({ type: 'SET_ROOM', payload: room.id })}
-          >
-            {room.name}
-          </button>
-        ))}
-      </nav>
-      <section aria-label={currentRoom.name}>
-        <h2>{currentRoom.name}</h2>
-        <p>{currentRoom.subtitle}</p>
-      </section>
+    <main className="chat-shell">
+      <div className="chat-layout">
+        <RoomDrawer />
+        {drawerOpen ? (
+          <div
+            className="drawer-backdrop"
+            aria-hidden="true"
+            onClick={() =>
+              dispatch({ type: 'TOGGLE_DRAWER', payload: false })
+            }
+          />
+        ) : null}
+        <ChatPane
+          loading={loading}
+          loadError={loadError}
+          authError={authError}
+          firebaseReady={firebaseReady}
+          onSignIn={handleGoogleSignIn}
+          onSignOut={handleSignOut}
+          onSendMessage={handleSendMessage}
+        />
+      </div>
     </main>
   );
 }
