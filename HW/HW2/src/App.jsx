@@ -3,6 +3,7 @@ import { evidenceTelemetry } from './data/evidenceTelemetry.js';
 import { banTimelineEntries } from './data/banTimeline.js';
 import { EvidencePanel } from './components/EvidencePanel.jsx';
 import { AppealChatPanel } from './components/AppealChatPanel.jsx';
+import { useWebMcpTools } from './webmcp/useWebMcpTools.js';
 
 const INITIAL_MESSAGES = [
   {
@@ -53,10 +54,24 @@ export default function App() {
     ]);
   }, []);
 
+  const { status: webMcpStatus, registeredTools } = useWebMcpTools({
+    telemetryList: evidenceTelemetry,
+    timelineList: banTimelineEntries,
+    onDraftAppeal: handleSubmitAppeal,
+  });
+
   return (
     <div className="app-container">
       <header className="app-header">
-        <h1>#JusticeForHimassTanVuu — Evidence &amp; Appeal Copilot</h1>
+        <div className="app-header__top">
+          <h1>#JusticeForHimassTanVuu — Evidence &amp; Appeal Copilot</h1>
+          <span className="pill" role="status" aria-live="polite">
+            WebMCP:{' '}
+            {webMcpStatus === 'registered'
+              ? `${registeredTools.length} tools active`
+              : webMcpStatus}
+          </span>
+        </div>
         <p className="app-subtitle">
           60fps handcam telemetry audit, server ban timeline comparison, and community appeal stream.
         </p>
