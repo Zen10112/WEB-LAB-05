@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAppDispatch, useAppState } from './context/AppProvider.jsx';
+import { useRealtimeRoom } from './hooks/useRealtimeRoom.js';
 import {
   isFirebaseConfigured,
   signInWithGoogle,
@@ -13,6 +14,8 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const currentRoom = rooms.find((room) => room.id === activeRoom) || rooms[0];
   const firebaseReady = isFirebaseConfigured();
+
+  useRealtimeRoom(activeRoom);
 
   useEffect(() => {
     return subscribeAuthState((firebaseUser) => {
