@@ -14,12 +14,6 @@ import {
   wrapUntrustedChatData,
 } from './safety.js';
 
-const TOOL_NAMES = [
-  'queryEvidenceTelemetry',
-  'compareBanTimeline',
-  'draftCommunityAppeal',
-];
-
 export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
   const telemetryRef = useRef(telemetryList);
   const timelineRef = useRef(timelineList);
@@ -52,6 +46,7 @@ export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
 
     const modelContext = navigator.modelContext;
     const registered = [];
+    let isMounted = true;
 
     const tools = [
       {
@@ -182,6 +177,14 @@ export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
             };
           }
 
+          if (!isMounted) {
+            return {
+              ok: false,
+              cancelled: true,
+              error: 'Component unmounted before consent completed.',
+            };
+          }
+
           if (!isConsentApproved(consentResult)) {
             return {
               ok: false,
@@ -225,9 +228,14 @@ export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
     }
 
     return () => {
+      isMounted = false;
       if (typeof modelContext.unregisterTool === 'function') {
-        for (const name of TOOL_NAMES) {
-          modelContext.unregisterTool(name);
+        for (const name of registered) {
+          try {
+            modelContext.unregisterTool(name);
+          } catch {
+            // Continue unregistering remaining tools on cleanup
+          }
         }
       }
     };

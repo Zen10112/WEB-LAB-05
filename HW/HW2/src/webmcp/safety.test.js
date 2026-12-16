@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   detectPromptInjection,
+  isConsentApproved,
   sanitizeUntrustedText,
   wrapUntrustedChatData,
 } from './safety.js';
@@ -33,5 +34,15 @@ describe('HW2 Input Sanitization & Prompt-Injection Boundaries', () => {
     expect(bounded.trustLevel).toBe('untrusted');
     expect(bounded.boundedText).toContain('<UNTRUSTED_CHAT_DATA>');
     expect(bounded.boundedText).toContain('</UNTRUSTED_CHAT_DATA>');
+  });
+
+  it('fails closed on ambiguous or non-approved consent objects', () => {
+    expect(isConsentApproved({ approved: true })).toBe(true);
+    expect(isConsentApproved(true)).toBe(true);
+    expect(isConsentApproved(undefined)).toBe(true);
+    expect(isConsentApproved({ approved: false })).toBe(false);
+    expect(isConsentApproved({ status: 'timeout' })).toBe(false);
+    expect(isConsentApproved({})).toBe(false);
+    expect(isConsentApproved(false)).toBe(false);
   });
 });

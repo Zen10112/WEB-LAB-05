@@ -38,17 +38,15 @@ export function wrapUntrustedChatData(value) {
 }
 
 export function isConsentApproved(result) {
-  if (result === false || result === null) return false;
-  if (typeof result === 'object') {
-    if (result.approved === false || result.confirmed === false) return false;
+  if (result === true || result === undefined) return true;
+  if (result && typeof result === 'object') {
+    if (result.approved === true || result.confirmed === true) return true;
     if (
       typeof result.status === 'string' &&
-      ['cancelled', 'canceled', 'rejected', 'denied'].includes(
-        result.status.toLowerCase(),
-      )
+      ['approved', 'confirmed', 'ok'].includes(result.status.toLowerCase())
     ) {
-      return false;
+      return true;
     }
   }
-  return true;
+  return false;
 }
