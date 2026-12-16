@@ -1,0 +1,43 @@
+// Illustrative comparison dataset: official server ban log vs 60fps handcam POV proof (Sept 23, 2026).
+export const banTimelineEntries = [
+  {
+    eventId: 'BAN-2026-0923-01',
+    playerTag: 'Himass',
+    clipId: 'CLIP-HIMASS-01',
+    serverBanLogUtc: '2026-09-23T14:12:08.124Z',
+    handcamPovUtc: '2026-09-23T14:12:08.120Z',
+    deltaMs: 4,
+    serverFlag: 'AUTOMATED_RECOIL_ANOMALY',
+    handcamObservation: 'Visible manual vertical pull on 60fps handcam; delta +4ms within tick tolerance.',
+  },
+  {
+    eventId: 'BAN-2026-0923-02',
+    playerTag: 'TanVuu',
+    clipId: 'CLIP-TANVUU-02',
+    serverBanLogUtc: '2026-09-23T15:05:19.447Z',
+    handcamPovUtc: '2026-09-23T15:05:19.440Z',
+    deltaMs: 7,
+    serverFlag: 'RAPID_TAP_DESYNC_WARNING',
+    handcamObservation: 'Spectator stream dropped 2 frames while local 60fps handcam remained linear (+7ms delta).',
+  },
+  {
+    eventId: 'BAN-2026-0923-03',
+    playerTag: 'Himass',
+    clipId: 'CLIP-HIMASS-03',
+    serverBanLogUtc: '2026-09-23T16:40:02.093Z',
+    handcamPovUtc: '2026-09-23T16:40:02.090Z',
+    deltaMs: 3,
+    serverFlag: 'FORMAL_SUSPENSION_ISSUED',
+    handcamObservation: 'Suspension timestamp trails clean 60fps handcam clutch by +3ms; zero macro cadence detected.',
+  },
+  {
+    eventId: 'BAN-2026-0923-04',
+    playerTag: 'TanVuu',
+    clipId: 'CLIP-TANVUU-04',
+    serverBanLogUtc: '2026-09-23T18:00:11.316Z',
+    handcamPovUtc: '2026-09-23T18:00:11.310Z',
+    deltaMs: 6,
+    serverFlag: 'APPEAL_WINDOW_OPENED',
+    handcamObservation: 'Synchronized handcam archive submitted alongside server tick log (+6ms offset).',
+  },
+];
