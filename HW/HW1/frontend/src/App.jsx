@@ -1,8 +1,10 @@
+import { ReelsFeed } from './components/ReelsFeed.jsx';
+import { demoReels } from './data/demoReels.js';
+
 export default function App() {
   return (
     <main>
-      <h1>#JusticeForHimassTanVuu Telemetry Reels</h1>
-      <p>Project initialized. Core features pending implementation.</p>
+      <ReelsFeed reels={demoReels} />
     </main>
   );
 }
