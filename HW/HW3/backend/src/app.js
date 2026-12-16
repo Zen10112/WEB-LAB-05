@@ -1,8 +1,31 @@
 import express from 'express';
 import { createMessagesRouter } from './routes/messages.js';
 
-export function createApp({ authMiddleware } = {}) {
+function parseAllowedOrigins(rawOrigin = process.env.CORS_ORIGIN || '') {
+  return rawOrigin
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}
+
+export function createApp({ authMiddleware, corsOrigin } = {}) {
   const app = express();
+  const allowedOrigins = parseAllowedOrigins(corsOrigin);
+
+  app.use((req, res, next) => {
+    const requestOrigin = req.get('origin');
+    if (requestOrigin && (allowedOrigins.length === 0 || allowedOrigins.includes(requestOrigin))) {
+      res.setHeader('Access-Control-Allow-Origin', requestOrigin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    }
+
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(204);
+    }
+    return next();
+  });
 
   app.use(express.json());
 

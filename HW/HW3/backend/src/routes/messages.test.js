@@ -28,6 +28,7 @@ describe('HW3 Express 5 Firebase Bearer Guard & Room Messages API', () => {
 
     const app = createApp({
       authMiddleware: createVerifyFirebaseToken(stubVerifier),
+      corsOrigin: 'http://localhost:5173,https://hw3-demo.vercel.app',
     });
 
     await new Promise((resolve) => {
@@ -136,5 +137,29 @@ describe('HW3 Express 5 Firebase Bearer Guard & Room Messages API', () => {
       },
     );
     assert.equal(emptyText.status, 400);
+  });
+
+  it('responds to CORS preflight OPTIONS for allowed production origins', async () => {
+    const preflight = await fetch(
+      `${baseUrl}/api/rooms/community-appeal-hub/messages`,
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://hw3-demo.vercel.app',
+          'Access-Control-Request-Method': 'POST',
+          'Access-Control-Request-Headers': 'Content-Type, Authorization',
+        },
+      },
+    );
+    assert.equal(preflight.status, 204);
+    assert.equal(
+      preflight.headers.get('access-control-allow-origin'),
+      'https://hw3-demo.vercel.app',
+    );
+    assert.ok(
+      (preflight.headers.get('access-control-allow-headers') || '').includes(
+        'Authorization',
+      ),
+    );
   });
 });
