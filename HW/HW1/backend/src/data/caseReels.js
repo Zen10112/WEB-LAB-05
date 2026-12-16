@@ -1,0 +1,58 @@
+export const caseStudyReels = [
+  {
+    caseCode: 'CASE-2026-0923-HIMASS-01',
+    title: 'Himass 60fps Handcam POV — Erangel Bridge Spray Audit',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    playerTag: 'Himass',
+    tournamentStage: 'Group Stage',
+    fps: 60,
+    verticalRecoilDeg: 1.42,
+    syncOffsetMs: 4,
+    endorsements: 0,
+    banDate: '2026-09-23',
+    banTimelineNote:
+      'Sept 23, 2026 14:12 UTC — Server anti-cheat flagged burst window; 60fps handcam confirms manual downward mouse pull (+4ms sync offset).',
+  },
+  {
+    caseCode: 'CASE-2026-0923-TANVUU-02',
+    title: 'TanVuu 60fps Handcam POV — Miramar Ridge DMR Tracking',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    playerTag: 'TanVuu',
+    tournamentStage: 'Playoffs',
+    fps: 60,
+    verticalRecoilDeg: 1.18,
+    syncOffsetMs: 7,
+    endorsements: 0,
+    banDate: '2026-09-23',
+    banTimelineNote:
+      'Sept 23, 2026 15:05 UTC — Automated ban wave triggered after spectator packet jitter; handcam telemetry shows +7ms server desync.',
+  },
+  {
+    caseCode: 'CASE-2026-0923-HIMASS-03',
+    title: 'Himass 60fps Handcam POV — Final Circle Close-Range Micro-Adjust',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    playerTag: 'Himass',
+    tournamentStage: 'Grand Finals',
+    fps: 60,
+    verticalRecoilDeg: 1.65,
+    syncOffsetMs: 3,
+    endorsements: 0,
+    banDate: '2026-09-23',
+    banTimelineNote:
+      'Sept 23, 2026 16:40 UTC — Formal ban notice published; frame-by-frame recoil delta matches standard tournament hardware baseline.',
+  },
+  {
+    caseCode: 'CASE-2026-0923-TANVUU-04',
+    title: 'TanVuu 60fps Handcam POV — Sanhok Compound Clutch Verification',
+    videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    playerTag: 'TanVuu',
+    tournamentStage: 'Grand Finals',
+    fps: 60,
+    verticalRecoilDeg: 1.29,
+    syncOffsetMs: 6,
+    endorsements: 0,
+    banDate: '2026-09-23',
+    banTimelineNote:
+      'Sept 23, 2026 18:00 UTC — Community appeal petition opened with synchronized 60fps wrist-cam and server tick log comparison.',
+  },
+];
