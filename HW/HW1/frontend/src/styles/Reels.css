@@ -257,4 +257,8 @@
     transform: none;
     white-space: normal;
   }
+
+  .ticker-track [aria-hidden='true'] {
+    display: none;
+  }
 }

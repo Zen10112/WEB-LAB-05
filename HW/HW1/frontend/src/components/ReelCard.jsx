@@ -20,6 +20,7 @@ export function ReelCard({
     }
 
     let isVisible = false;
+    let isMounted = true;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -33,6 +34,7 @@ export function ReelCard({
           if (playPromise && typeof playPromise.then === 'function') {
             playPromise
               .then(() => {
+                if (!isMounted) return;
                 if (isVisible) {
                   setIsPlaying(true);
                 } else {
@@ -41,16 +43,19 @@ export function ReelCard({
                 }
               })
               .catch((err) => {
+                if (!isMounted) return;
                 console.debug('Autoplay blocked', err);
                 setMuted(true);
                 setIsPlaying(false);
               });
-          } else {
+          } else if (isMounted) {
             setIsPlaying(true);
           }
         } else {
           videoEl?.pause();
-          setIsPlaying(false);
+          if (isMounted) {
+            setIsPlaying(false);
+          }
         }
       },
       { threshold: 0.75 },
@@ -59,6 +64,7 @@ export function ReelCard({
     observer.observe(containerEl);
 
     return () => {
+      isMounted = false;
       isVisible = false;
       observer.disconnect();
       videoEl?.pause();
