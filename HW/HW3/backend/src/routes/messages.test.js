@@ -161,5 +161,17 @@ describe('HW3 Express 5 Firebase Bearer Guard & Room Messages API', () => {
         'Authorization',
       ),
     );
+
+    const blocked = await fetch(
+      `${baseUrl}/api/rooms/community-appeal-hub/messages`,
+      {
+        method: 'OPTIONS',
+        headers: {
+          Origin: 'https://untrusted.example.com',
+          'Access-Control-Request-Method': 'POST',
+        },
+      },
+    );
+    assert.equal(blocked.headers.get('access-control-allow-origin'), null);
   });
 });

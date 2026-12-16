@@ -1,11 +1,17 @@
 import express from 'express';
 import { createMessagesRouter } from './routes/messages.js';
 
+const DEFAULT_CORS_ORIGINS = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+];
+
 function parseAllowedOrigins(rawOrigin = process.env.CORS_ORIGIN || '') {
-  return rawOrigin
+  const parsed = rawOrigin
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
+  return parsed.length > 0 ? parsed : DEFAULT_CORS_ORIGINS;
 }
 
 export function createApp({ authMiddleware, corsOrigin } = {}) {
@@ -14,7 +20,7 @@ export function createApp({ authMiddleware, corsOrigin } = {}) {
 
   app.use((req, res, next) => {
     const requestOrigin = req.get('origin');
-    if (requestOrigin && (allowedOrigins.length === 0 || allowedOrigins.includes(requestOrigin))) {
+    if (requestOrigin && allowedOrigins.includes(requestOrigin)) {
       res.setHeader('Access-Control-Allow-Origin', requestOrigin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, OPTIONS');
