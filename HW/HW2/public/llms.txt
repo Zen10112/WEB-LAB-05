@@ -1,0 +1,42 @@
+# #JusticeForHimassTanVuu — Agentic WebMCP Evidence & Chat Copilot (HW2)
+
+> Dual-interface client-side web application serving human reviewers and browser AI agents via the W3C WebMCP Imperative API (`navigator.modelContext`).
+> Data Notice: Telemetry and Sept 23, 2026 ban timeline datasets in this app are illustrative teaching fixtures stored client-side; no external backend API is deployed.
+
+## Discovery & Policy
+- Machine-readable directory: `/llms.txt`
+- Crawler policy: `/robots.txt`
+- Browser runtime guard: Tools register only when `'modelContext' in navigator` and `typeof navigator.modelContext.registerTool === 'function'`. On unsupported browsers, the app stays functional for humans and reports `WebMCP: unsupported`.
+- Lifecycle cleanup: All registered tools are unregistered via `navigator.modelContext.unregisterTool(name)` on unmount.
+
+## Registered WebMCP Tools
+
+### 1. `queryEvidenceTelemetry`
+- **Annotations**: `readOnlyHint: true`
+- **Purpose**: Returns 60fps handcam POV fps stability (`fps`, `fpsStabilityPct`), vertical weapon recoil (`verticalRecoilDeg`), and desync (`desyncOffsetMs`) metrics.
+- **Input Schema** (`additionalProperties: false`, validated with Zod `.strict()`):
+  - `playerTag` (optional): `"Himass" | "TanVuu"`
+  - `clipId` (optional): string (1..64 chars)
+  - `tournamentStage` (optional): string (1..64 chars)
+
+### 2. `compareBanTimeline`
+- **Annotations**: `readOnlyHint: true`
+- **Purpose**: Compares illustrative Sept 23, 2026 official server ban log timestamps (`serverBanLogUtc`) against 60fps handcam POV timestamps (`handcamPovUtc`), including `deltaMs`, `serverFlag`, and `handcamObservation`.
+- **Input Schema** (`additionalProperties: false`, validated with Zod `.strict()`):
+  - `playerTag` (optional): `"Himass" | "TanVuu"`
+  - `eventId` (optional): string (1..64 chars)
+  - `clipId` (optional): string (1..64 chars)
+
+### 3. `draftCommunityAppeal`
+- **Annotations**: `readOnlyHint: false`
+- **Purpose**: Drafts and appends a community appeal entry to the local in-app appeal stream.
+- **Input Schema** (`additionalProperties: false`, validated with Zod `.strict()`):
+  - `authorTag` (required): string (2..40 chars)
+  - `playerTag` (required): `"Himass" | "TanVuu"`
+  - `clipId` (required): `"CLIP-HIMASS-01" | "CLIP-TANVUU-02" | "CLIP-HIMASS-03" | "CLIP-TANVUU-04"`
+  - `message` (required): string (10..500 chars)
+
+## Implemented Agentic Safety Policies
+- **Zero Silent Mutations**: `draftCommunityAppeal` requires `client.requestUserInteraction(...)` before mutating application state. If the consent gate is unavailable, throws, or returns a rejection/cancellation, the action is aborted with `{ ok: false, cancelled: true }`.
+- **Strict Validation Before Consent**: Invalid payloads fail Zod `.strict()` validation before prompting the user or mutating state.
+- **Input Sanitization & Prompt-Injection Boundaries**: Raw HTML/script tags and control characters are stripped; known prompt-injection directives are rejected; accepted untrusted chat text is wrapped inside `<UNTRUSTED_CHAT_DATA>...</UNTRUSTED_CHAT_DATA>` delimiters (`trustLevel: "untrusted"`).

@@ -1,0 +1,6 @@
+# Crawler & Agent Discovery Policy — HW2 WebMCP Copilot
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Disallow: /src/
+Disallow: /node_modules/
