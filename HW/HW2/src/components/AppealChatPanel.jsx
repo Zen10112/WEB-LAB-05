@@ -1,4 +1,9 @@
 import { useState } from 'react';
+import {
+  detectPromptInjection,
+  sanitizeUntrustedText,
+  wrapUntrustedChatData,
+} from '../webmcp/safety.js';
 
 export function AppealChatPanel({ messages, clipIds, onSubmitAppeal }) {
   const [authorTag, setAuthorTag] = useState('');
@@ -9,10 +14,18 @@ export function AppealChatPanel({ messages, clipIds, onSubmitAppeal }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    const cleanAuthor = authorTag.trim();
-    const cleanMessage = messageText.trim();
 
-    if (!cleanAuthor || !cleanMessage) {
+    if (detectPromptInjection(authorTag) || detectPromptInjection(messageText)) {
+      setStatusMessage(
+        'Message blocked: prompt-injection directive detected in untrusted input.',
+      );
+      return;
+    }
+
+    const cleanAuthor = sanitizeUntrustedText(authorTag);
+    const bounded = wrapUntrustedChatData(messageText);
+
+    if (!cleanAuthor || !bounded.cleanText) {
       setStatusMessage('Please enter both your author tag and appeal message.');
       return;
     }
@@ -21,7 +34,9 @@ export function AppealChatPanel({ messages, clipIds, onSubmitAppeal }) {
       authorTag: cleanAuthor,
       playerTag,
       clipId,
-      message: cleanMessage,
+      message: bounded.cleanText,
+      boundedData: bounded.boundedText,
+      trustLevel: bounded.trustLevel,
       source: 'human',
     });
 

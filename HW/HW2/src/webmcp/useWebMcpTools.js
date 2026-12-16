@@ -7,6 +7,12 @@ import {
   queryEvidenceTelemetryJsonSchema,
   queryEvidenceTelemetrySchema,
 } from './toolSchemas.js';
+import {
+  detectPromptInjection,
+  isConsentApproved,
+  sanitizeUntrustedText,
+  wrapUntrustedChatData,
+} from './safety.js';
 
 const TOOL_NAMES = [
   'queryEvidenceTelemetry',
@@ -111,10 +117,10 @@ export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
       {
         name: 'draftCommunityAppeal',
         description:
-          'Drafts and submits a community appeal message validated strictly with Zod inputSchema.',
+          'Drafts and submits a community appeal message validated strictly with Zod inputSchema and protected by Human-in-the-Loop consent.',
         inputSchema: draftCommunityAppealJsonSchema,
         annotations: { readOnlyHint: false },
-        execute: async (params) => {
+        execute: async (params, client) => {
           const parsed = draftCommunityAppealSchema.safeParse(params);
           if (!parsed.success) {
             return {
@@ -127,13 +133,75 @@ export function useWebMcpTools({ telemetryList, timelineList, onDraftAppeal }) {
             };
           }
 
+          if (
+            detectPromptInjection(parsed.data.authorTag) ||
+            detectPromptInjection(parsed.data.message)
+          ) {
+            return {
+              ok: false,
+              blocked: true,
+              error: 'Prompt-injection pattern detected in untrusted input.',
+            };
+          }
+
+          const cleanAuthor = sanitizeUntrustedText(parsed.data.authorTag);
+          const bounded = wrapUntrustedChatData(parsed.data.message);
+          if (cleanAuthor.length < 2 || bounded.cleanText.length < 10) {
+            return {
+              ok: false,
+              error: 'Sanitized input does not meet minimum length requirements.',
+            };
+          }
+
+          if (!client || typeof client.requestUserInteraction !== 'function') {
+            return {
+              ok: false,
+              cancelled: true,
+              error:
+                'Human-in-the-loop consent gate unavailable; silent mutations are forbidden.',
+            };
+          }
+
+          let consentResult;
+          try {
+            consentResult = await client.requestUserInteraction({
+              reason: `Confirm posting community appeal for ${parsed.data.playerTag} (${parsed.data.clipId})`,
+              action: 'draftCommunityAppeal',
+              preview: {
+                authorTag: cleanAuthor,
+                playerTag: parsed.data.playerTag,
+                clipId: parsed.data.clipId,
+                message: bounded.cleanText,
+              },
+            });
+          } catch {
+            return {
+              ok: false,
+              cancelled: true,
+              error: 'User cancelled or consent interaction failed.',
+            };
+          }
+
+          if (!isConsentApproved(consentResult)) {
+            return {
+              ok: false,
+              cancelled: true,
+              error: 'User rejected the community appeal action.',
+            };
+          }
+
           const payload = {
-            ...parsed.data,
+            authorTag: cleanAuthor,
+            playerTag: parsed.data.playerTag,
+            clipId: parsed.data.clipId,
+            message: bounded.cleanText,
+            boundedData: bounded.boundedText,
+            trustLevel: bounded.trustLevel,
             source: 'agent',
           };
           onDraftAppealRef.current?.(payload);
 
-          return { ok: true, appeal: payload };
+          return { ok: true, approved: true, appeal: payload };
         },
       },
     ];
